@@ -1,27 +1,36 @@
-import { StyleSheet, Text } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useAuthStore } from './src/host/store/useAuthStore';
+import { AuthNavigator } from './src/host/navigation/AuthNavigator';
+import { HomeScreen } from './src/host/screens/HomeScreen';
 
-function App() {
+const queryClient = new QueryClient();
+
+function RootRouter() {
+  const accessToken = useAuthStore((state) => state.accessToken);
+  const hasHydrated = useAuthStore((state) => state.hasHydrated);
+
+  if (!hasHydrated) return null;
+
   return (
-    <SafeAreaProvider>
-      <SafeAreaView style={styles.container}>
-        <Text style={styles.title}>OmniStore</Text>
-      </SafeAreaView>
-    </SafeAreaProvider>
+    <NavigationContainer>
+      {accessToken ? (
+        <HomeScreen />
+      ) : (
+        <AuthNavigator />
+      )}
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-  },
-});
-
-export default App;
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <RootRouter />
+      </QueryClientProvider>
+    </SafeAreaProvider>
+  );
+}
