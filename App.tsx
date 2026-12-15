@@ -1,10 +1,13 @@
-import { SafeAreaView, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 function App() {
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>OmniStore</Text>
-    </SafeAreaView>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.title}>OmniStore</Text>
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 
