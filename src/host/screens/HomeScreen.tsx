@@ -1,22 +1,27 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useAuthStore } from '../store/useAuthStore';
 
 export function HomeScreen() {
-  const user = useAuthStore((state) => state.user);
-  const signOut = useAuthStore((state) => state.signOut);
+  const { user, signOut } = useAuthStore();
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>OmniStore</Text>
-      <Text style={styles.subtitle}>
-        Olá, {user?.firstName ?? user?.username ?? 'cliente'}!
-      </Text>
-      <Text style={styles.message}>
-        As áreas de loja e fidelidade serão adicionadas nas próximas etapas.
-      </Text>
-      <TouchableOpacity style={styles.button} onPress={signOut}>
-        <Text style={styles.buttonText}>Sair da conta</Text>
+      <View style={styles.card}>
+        {user?.image && (
+          <Image source={{ uri: user.image }} style={styles.avatar} />
+        )}
+        <Text style={styles.greeting}>
+          Olá, {user?.firstName} {user?.lastName}
+        </Text>
+        <Text style={styles.email}>{user?.email}</Text>
+        <Text style={styles.tokenLabel}>
+          Sessão persistida no MMKV (ID: {user?.id})
+        </Text>
+      </View>
+
+      <TouchableOpacity style={styles.logoutButton} onPress={signOut}>
+        <Text style={styles.logoutText}>Sair da Conta (Limpar Sessão)</Text>
       </TouchableOpacity>
     </View>
   );
@@ -25,37 +30,52 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     padding: 24,
     backgroundColor: '#F8F9FA',
   },
-  title: {
-    color: '#111827',
-    fontSize: 32,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: '#374151',
-    fontSize: 20,
-    marginTop: 16,
-    textAlign: 'center',
-  },
-  message: {
-    color: '#6B7280',
-    fontSize: 16,
-    marginTop: 12,
-    textAlign: 'center',
-  },
-  button: {
+  card: {
+    backgroundColor: '#FFFFFF',
+    padding: 24,
+    borderRadius: 12,
     alignItems: 'center',
-    backgroundColor: '#2563EB',
-    borderRadius: 8,
-    marginTop: 32,
-    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    marginTop: 24,
   },
-  buttonText: {
-    color: '#FFFFFF',
+  avatar: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    marginBottom: 16,
+    backgroundColor: '#E5E7EB',
+  },
+  greeting: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#111827',
+  },
+  email: {
+    fontSize: 15,
+    color: '#6B7280',
+    marginTop: 4,
+    marginBottom: 16,
+  },
+  tokenLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#059669',
+    marginBottom: 4,
+  },
+  logoutButton: {
+    backgroundColor: '#FEE2E2',
+    padding: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  logoutText: {
+    color: '#DC2626',
     fontSize: 16,
     fontWeight: '600',
   },

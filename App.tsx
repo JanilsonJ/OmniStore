@@ -1,12 +1,11 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './src/shared/utils/queryClient';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from './src/host/store/useAuthStore';
 import { AuthNavigator } from './src/host/navigation/AuthNavigator';
-import { HomeScreen } from './src/host/screens/HomeScreen';
-
-const queryClient = new QueryClient();
+import { MainTabNavigator } from './src/host/navigation/MainTabNavigator';
 
 function RootRouter() {
   const accessToken = useAuthStore((state) => state.accessToken);
@@ -16,11 +15,7 @@ function RootRouter() {
 
   return (
     <NavigationContainer>
-      {accessToken ? (
-        <HomeScreen />
-      ) : (
-        <AuthNavigator />
-      )}
+      {accessToken ? <MainTabNavigator /> : <AuthNavigator />}
     </NavigationContainer>
   );
 }
