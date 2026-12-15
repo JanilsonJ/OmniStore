@@ -46,7 +46,7 @@ export function MainTabNavigator() {
           <LojaModule
             userId={user.id}
             accessToken={accessToken}
-          onCartCountChange={(count) => setCartBadge((current) => current + count)}
+            onCartCountChange={setCartBadge}
           />
         )}
       </Tab.Screen>
