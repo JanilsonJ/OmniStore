@@ -11,3 +11,10 @@ O projeto prioriza mobile e arquitetura de front-end, sem backend próprio. Dumm
 - Faça integrações entre domínios por interfaces explícitas e dependências pequenas. Evite compartilhar detalhes internos ou estado sem necessidade.
 - Organize o monólito de modo que um fluxo possa ser extraído no futuro, mas não introduza abstrações ou infraestrutura de microfrontends antes de haver necessidade de estudo concreta.
 - Trate a estrutura e os limites atuais como ponto de partida: ajuste-os à medida que os fluxos e o aprendizado evoluírem.
+
+## Bibliotecas obrigatórias de estudo
+
+- Use **TanStack Query** (`@tanstack/react-query`) obrigatoriamente nos fluxos que acessam dados remotos, incluindo DummyJSON, para requisições, cache e sincronização do estado de servidor.
+- Use **Zustand** obrigatoriamente quando um fluxo precisar compartilhar estado de cliente entre telas ou domínios, como preferências ou estado de interface.
+- Não replique no Zustand dados remotos ou o cache mantido pelo TanStack Query. Mantenha estado local e efêmero no componente quando não precisar ser compartilhado.
+- Mantenha stores e consultas próximos aos seus domínios, com interfaces pequenas; não transforme bibliotecas compartilhadas em depósitos de regras de negócio.
