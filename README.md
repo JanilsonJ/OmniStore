@@ -1,43 +1,64 @@
 # OmniStore
 
-O OmniStore é um projeto de estudo e portfólio em React Native. Seu objetivo é praticar a construção de **Super Apps** e explorar, futuramente, **Microfrontends Mobile**, incluindo Re.Pack e Module Federation.
+OmniStore é um projeto de estudo e portfólio em React Native e TypeScript. A aplicação pratica conceitos de Super Apps e organização por domínios, com fluxos de autenticação, loja e fidelidade. Os dados vêm da API pública DummyJSON e de dados locais de demonstração; o projeto não possui backend próprio.
 
-## Visão do projeto
+## Estado atual
 
-A implementação começa como um monólito organizado por domínios. A base principal deve concentrar responsabilidades compartilhadas, como autenticação e navegação, enquanto os fluxos de loja e fidelidade evoluem em áreas próprias. Em uma etapa posterior, esses fluxos poderão ser separados em módulos independentes para estudar integração, limites entre domínios e implantação de microfrontends.
+- **Autenticação:** login via DummyJSON e cadastro demonstrativo. A API não persiste novas contas, então o cadastro não pode ser usado como uma conta real para entrar depois.
+- **Loja:** catálogo e busca de produtos da DummyJSON, detalhes do produto e carrinho local persistido no aparelho.
+- **Fidelidade:** extrato calculado a partir dos carrinhos da DummyJSON e cupons locais de demonstração.
+- **Navegação:** fluxo de autenticação e abas para Início, Loja e Fidelidade.
 
-Essa arquitetura é uma hipótese de partida para orientar o aprendizado, não um contrato rígido. Os domínios e sua organização podem mudar conforme o projeto amadurecer. O repositório ainda está no scaffold inicial do React Native; esses fluxos e a arquitetura modular são objetivos de evolução.
+## Organização do código
+
+- `src/host`: composição do app, autenticação e navegação principal.
+- `src/modules/loja`: catálogo, detalhes e carrinho.
+- `src/modules/fidelidade`: extrato de pontos e cupons.
+- `src/shared`: tipos e utilitários pequenos compartilhados pelos domínios.
+
+O projeto permanece como um monólito organizado por domínios. As telas Loja e Fidelidade ainda não são remotes e **Module Federation não está implementado**.
 
 ## Tecnologias
 
 - **React Native** e **TypeScript** para a aplicação mobile.
-- **Metro** para desenvolvimento e empacotamento no setup atual.
-- **TanStack Query** (`@tanstack/react-query`) para buscar, armazenar em cache e sincronizar dados remotos da DummyJSON. Seu uso é obrigatório nos fluxos que consomem essa API; evite manter cópias paralelas desses dados em estado local ou global.
-- **Zustand** para estado compartilhado do cliente que precisa sobreviver entre telas, como preferências e estado de interface. Seu uso é obrigatório quando esse tipo de estado compartilhado for introduzido; não o use para replicar o cache de dados remotos gerenciado pelo TanStack Query.
-- **Re.Pack** e **Module Federation** como tecnologias futuras de estudo para módulos independentes.
-- **DummyJSON** como API pública inicial para simular autenticação, catálogo, carrinhos e dados de usuário: [dummyjson.com](https://dummyjson.com/).
+- **Re.Pack 5 com Rspack** configurado como bundler. A integração usa os comandos do React Native CLI definidos em `react-native.config.js` e a configuração em `rspack.config.mjs`.
+- **TanStack Query** para requisições e cache de dados remotos da DummyJSON.
+- **Zustand** para estado compartilhado do cliente, como sessão, carrinho e resgates de cupons.
+- **MMKV** para persistir estado local no aparelho.
+- **DummyJSON** como API pública de estudo: [dummyjson.com](https://dummyjson.com/).
 
-O foco é o desenvolvimento mobile e a arquitetura de front-end; o projeto não pretende construir um backend próprio. A integração com DummyJSON é a fonte de dados planejada para os primeiros fluxos.
+## Requisitos
 
-### Uso obrigatório das bibliotecas de estado e dados
+- Node.js 22.11 ou superior.
+- Dependências e ambiente nativo do React Native configurados para Android ou iOS.
+- Xcode e CocoaPods para executar no iOS.
 
-O projeto inclui TanStack Query e Zustand como parte dos objetivos de estudo. Novos fluxos devem aplicar cada biblioteca segundo sua responsabilidade: TanStack Query para estado de servidor (requisições, cache e sincronização com a API) e Zustand para estado de cliente compartilhado entre domínios ou telas. Estado local e efêmero de componentes pode continuar no próprio componente. Preserve limites por domínio e evite criar um store global como depósito de lógica.
+## Instalação e execução
 
-## Começar
-
-Requer Node.js 22.11 ou superior e o ambiente nativo configurado para Android ou iOS.
+Instale as dependências:
 
 ```sh
 npm install
+```
+
+Inicie o servidor de desenvolvimento Re.Pack:
+
+```sh
 npm start
 ```
 
-Com o Metro ativo, use outro terminal para iniciar o app:
+Em outro terminal, instale e abra o app Android:
 
 ```sh
 npm run android
-# ou
-npm run ios
 ```
 
-Para verificar o projeto, execute `npm test` e `npm run lint`.
+O script `android` não inicia um servidor junto com a instalação; deixe `npm start` ativo em outro terminal. No iOS, use `npm run ios`. Após instalar ou alterar dependências nativas, instale os pods em macOS com `cd ios && pod install`.
+
+## Verificações
+
+```sh
+npm run lint
+npx tsc --noEmit
+npm test
+```
