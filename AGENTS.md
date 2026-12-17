@@ -1,22 +1,46 @@
-# Contexto do Projeto
+# Contexto e objetivo do projeto
 
-OmniStore é um projeto de estudo e portfólio em React Native para praticar conceitos de Super Apps e arquitetura de front-end mobile. A aplicação está organizada como um monólito por domínios, com uma base principal para autenticação e navegação e fluxos de loja e fidelidade.
+OmniStore é um projeto pessoal de estudo e portfólio em React Native e TypeScript. Seu objetivo arquitetural prioritário é aprender, implementar e explicar **Module Federation em aplicações React Native com Re.Pack 5/Rspack**, usando a Loja e a Fidelidade existentes como domínios candidatos a remotes de um Super App.
 
-Re.Pack 5 com Rspack está configurado como bundler para estudo. Os domínios Loja e Fidelidade continuam dentro do mesmo app; não são módulos remotos. Module Federation é uma possibilidade futura de aprendizado, não uma estrutura implementada nem uma decisão imutável.
+Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupons, autenticação e dados da DummyJSON servem para exercitar fluxos técnicos. Não desvie o trabalho para avisos de produto, persistência real ou correções de negócio demonstrativo, a menos que isso bloqueie diretamente o estudo técnico solicitado.
 
-O projeto prioriza mobile e arquitetura de front-end, sem backend próprio. DummyJSON (`https://dummyjson.com/`) é a fonte pública para simular autenticação, catálogo, carrinhos e dados de usuário. Recursos que a API não persiste, como o cadastro, devem permanecer claramente identificados como demonstrativos.
+## Estado arquitetural confirmado
 
-## Boas Práticas
+- Re.Pack 5 com Rspack está configurado como bundler em `rspack.config.mjs`.
+- A aplicação está organizada como monólito por domínios: `src/host`, `src/modules/loja` e `src/modules/fidelidade`.
+- O host importa Loja e Fidelidade localmente e as compõe nas abas.
+- **Module Federation ainda não está implementado.** Não descreva os domínios como remotes até que existam builds separados, exposição de módulos e carregamento federado em runtime.
+- O objetivo planejado é estudar a separação da Loja e da Fidelidade como remotes carregados pelo host. Isso é uma meta de estudo autorizada, não uma ideia remota que deva ser evitada por falta de necessidade comercial.
+- Detalhes da arquitetura futura que ainda não foram decididos devem ser apresentados como opções ou decisões pendentes, nunca como fatos já estabelecidos.
 
-- Mantenha cada domínio responsável por seus próprios componentes, telas, consultas, stores e regras; evite dependências diretas entre domínios.
-- Deixe autenticação, navegação e outras capacidades compartilhadas em limites claros, evitando que se tornem depósitos de lógica dos domínios.
-- Faça integrações entre domínios por interfaces explícitas e dependências pequenas. Evite compartilhar detalhes internos ou estado sem necessidade.
-- Organize o monólito de modo que um fluxo possa ser extraído no futuro. Re.Pack está configurado como bundler de estudo, mas não introduza Module Federation ou infraestrutura de remotes antes de haver uma necessidade concreta de estudo.
-- Trate a estrutura e os limites atuais como ponto de partida: ajuste-os à medida que os fluxos e o aprendizado evoluírem.
+## Orientação para mudanças e explicações
 
-## Bibliotecas obrigatórias de estudo
+- Priorize os conceitos, passos, artefatos e decisões necessários para aprender Module Federation: host, remote, módulos expostos, resolução e carregamento em runtime, dependências compartilhadas, contratos e execução dos builds.
+- Explique a diferença entre organização por domínio, pacotes/workspaces e Module Federation. Re.Pack é o bundler/runtime de integração; sua presença sozinha não significa que há federation.
+- Parta da estrutura e dos fluxos que já existem. Proponha uma sequência incremental que produza etapas observáveis e comparáveis; não substitua a arquitetura toda sem necessidade.
+- Mantenha as responsabilidades de negócio próximas a cada domínio e defina interfaces pequenas entre host e remotes. O host deve compor os módulos sem depender dos detalhes internos de telas e stores.
+- Em React Native, considere explicitamente que os remotes carregam JavaScript, enquanto módulos e capacidades nativas precisam estar incluídos no binário do host. Considere também a necessidade de versões compatíveis e instâncias compartilhadas de React e React Native.
+- Ao pesquisar ou recomendar configuração de Re.Pack/Module Federation, consulte documentação atual compatível com a versão instalada no projeto e distinga APIs da versão 5 de exemplos antigos de Re.Pack v4 ou anteriores.
+- Regra obrigatória de versão para todas as conversas futuras: antes de recomendar ou editar configuração/dependências, leia `package.json` e o lockfile e, quando instalado, confirme a versão efetiva em `node_modules`. Trate versões efetivas/lockadas como fonte de verdade; o intervalo semver do `package.json` não prova qual versão está sendo executada.
+- Para Re.Pack, verifique a documentação da linha major correspondente à versão instalada e indique no texto qual versão/API está sendo usada. Neste projeto, a linha é Re.Pack 5 (`@callstack/repack` declarado como `^5.5.1`, versão instalada observada `5.5.1`): use a documentação 5.x e avalie `ModuleFederationPluginV2`; não copie snippets de v4/v3 sem identificá-los como históricos e demonstrar compatibilidade.
+- Para Module Federation, diferencie MF1/plugin legado de MF2 e os plugins V1/V2 do Re.Pack. Não misture `ModuleFederationPluginV2`, `ModuleFederationPlugin` legado, `Federated.importModule`, `remotes` estáticos/dinâmicos ou formatos de manifest sem confirmar qual fluxo a documentação da versão escolhida suporta.
+- Para TanStack Query, confirme a major instalada antes de dar exemplos. Este projeto usa Query v5 (`^5.108.7`, instalada `5.108.7` na última conferência): não recomendar APIs de v4 como `contextSharing`, removida em v5. Cite a alternativa v5 adequada ao cenário e deixe explícito quando uma recomendação depender de compartilhar a mesma instância do pacote ou `QueryClient`.
+- Para Zustand e demais bibliotecas, também confira major e API instaladas; persistência, hidratação e integração com remotes podem variar conforme storage e versão.
+- A documentação `latest` é mutável. Em tarefas futuras, reabra a documentação oficial no momento da decisão, confira changelog/compatibilidade quando necessário e registre a data, versão consultada e versão instalada. Não trate uma pesquisa anterior como garantia permanente.
+- Se a versão instalada, documentação e exemplos encontrados divergirem, pare antes da mudança dependente: explique a divergência e investigue a API correta. Não apresente hipótese como instrução pronta para copiar.
+- Não bloqueie o objetivo de estudo com argumentos de que o projeto é pequeno, não tem equipes independentes ou não precisa de entrega remota em produção. Essas considerações podem aparecer como contexto/custo, mas não anulam o propósito pedagógico explícito.
+- Não invente benefícios ou garantias. Diferencie o que a Federation resolve (builds e carregamento federados em runtime) do que não resolve automaticamente (contratos, ownership, compatibilidade, distribuição, segurança e capacidades nativas).
+- Ao revisar documentação, mantenha coerência entre este arquivo e o README: identifique claramente o que já existe e o que é plano futuro.
 
-- Use **TanStack Query** (`@tanstack/react-query`) obrigatoriamente nos fluxos que acessam dados remotos, incluindo DummyJSON, para requisições, cache e sincronização do estado de servidor.
-- Use **Zustand** obrigatoriamente quando um fluxo precisar compartilhar estado de cliente entre telas ou domínios, como preferências ou estado de interface.
-- Não replique no Zustand dados remotos ou o cache mantido pelo TanStack Query. Mantenha estado local e efêmero no componente quando não precisar ser compartilhado.
-- Mantenha stores e consultas próximos aos seus domínios, com interfaces pequenas; não transforme bibliotecas compartilhadas em depósitos de regras de negócio.
+## Organização atual
+
+- `src/host`: autenticação, composição do app e navegação principal.
+- `src/modules/loja`: catálogo, detalhes, carrinho e navegação da Loja.
+- `src/modules/fidelidade`: extrato, cupons e navegação de Fidelidade.
+- `src/shared`: infraestrutura e tipos usados por mais de um domínio; evite transformá-lo em depósito de regras de negócio.
+
+## Bibliotecas de estudo
+
+- Use **TanStack Query** (`@tanstack/react-query`) para fluxos que acessam dados remotos, mantendo consultas perto dos respectivos domínios.
+- Use **Zustand** quando houver estado de cliente compartilhado entre telas ou que precise persistir. Não replique no Zustand os dados remotos/cache do TanStack Query.
+- Mantenha estado efêmero no componente quando não precisar ser compartilhado.
