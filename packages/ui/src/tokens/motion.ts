@@ -39,6 +39,9 @@ export const iconPressScale = 0.82;
 /** Tamanho que o contador atinge ao pulsar. */
 export const badgePulseScale = 1.35;
 
+/** De onde o selo de um resgate parte antes de assentar. */
+export const stamp = { scale: 1.6, tilt: '-12deg' } as const;
+
 /** Deslocamento do conteúdo na troca de aba, em dp. */
 export const tabShift = 32;
 

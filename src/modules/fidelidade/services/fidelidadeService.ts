@@ -9,20 +9,26 @@ const AVAILABLE_COUPONS: Coupon[] = [
     title: '10% OFF na Loja',
     description: 'Válido para qualquer categoria de produtos.',
     pointsCost: 500,
+    discount: { kind: 'percent', percent: 10 },
   },
   {
     id: 'cp-2',
     code: 'FRETEGRATIS',
     title: 'Frete Grátis Expresso',
-    description: 'Entrega sem custo em compras acima de R$ 100.',
+    description:
+      'Em pedidos a partir de R$ 100. Esta demonstração não cobra frete: o total não muda.',
     pointsCost: 1000,
+    discount: { kind: 'freeShipping' },
+    minSubtotal: 100,
   },
   {
     id: 'cp-3',
     code: 'TECH50',
     title: 'R$ 50 de Desconto',
-    description: 'Desconto direto em smartphones e laptops.',
+    description: 'Desconto direto em celulares e notebooks.',
     pointsCost: 2500,
+    discount: { kind: 'amount', value: 50 },
+    categories: ['smartphones', 'laptops'],
   },
 ];
 

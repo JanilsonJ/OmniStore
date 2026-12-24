@@ -67,6 +67,7 @@ export { elevation } from './tokens/elevation';
 export {
   BORDER_WIDTH,
   contentMaxWidth,
+  decorationOpacity,
   floatingTabBar,
   MIN_TOUCH_TARGET,
   stateIconSize,
@@ -80,6 +81,7 @@ export {
   motion,
   pressScale,
   spring,
+  stamp,
   tabShift,
 } from './tokens/motion';
 export { radius } from './tokens/radius';

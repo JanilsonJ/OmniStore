@@ -20,17 +20,29 @@ import {
   useReducedMotion,
   useTheme,
 } from '@omnistore/ui';
+import { CartCouponRow } from '../components/CartCouponRow';
 import { CartLine } from '../components/CartLine';
 import { OrderSummary } from '../components/OrderSummary';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
 import { orderTotals } from '../pricing/price';
 import { selectCartCount, useCartStore } from '../store/useCartStore';
 
-type Props = NativeStackScreenProps<LojaStackParamList, 'Cart'>;
+type Props = NativeStackScreenProps<LojaStackParamList, 'Cart'> & {
+  /** Ação do host; sem ela, o "Trocar" do cupom não aparece. */
+  onOpenCoupons?: () => void;
+};
 
-export function CartScreen({ navigation }: Props) {
+export function CartScreen({ navigation, onOpenCoupons }: Props) {
   const { colors } = useTheme();
-  const { items, updateQuantity, removeItem, restoreItem } = useCartStore();
+  const {
+    items,
+    coupon,
+    removeCoupon,
+    updateQuantity,
+    removeItem,
+    restoreItem,
+  } = useCartStore();
+  const totals = orderTotals(items, coupon);
   const count = useCartStore(selectCartCount);
   const reduced = useReducedMotion();
   const focused = useIsFocused();
@@ -104,10 +116,23 @@ export function CartScreen({ navigation }: Props) {
                   </Animated.View>
                 ))}
               </LayoutAnimationConfig>
+              {totals.coupon && (
+                <Animated.View
+                  layout={
+                    reduced ? undefined : LinearTransition.duration(motion.base)
+                  }
+                >
+                  <CartCouponRow
+                    {...totals.coupon}
+                    onChange={onOpenCoupons}
+                    onRemove={removeCoupon}
+                  />
+                </Animated.View>
+              )}
             </ScrollView>
 
             <FixedFooter active={focused}>
-              <OrderSummary {...orderTotals(items)} />
+              <OrderSummary {...totals} />
               <Button
                 size="lg"
                 label="Continuar"

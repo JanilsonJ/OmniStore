@@ -1,125 +1,122 @@
-import React from 'react';
-import {
-  Alert,
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React, { ComponentRef, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, useTabBarInset } from '@omnistore/ui';
-import { FidelidadeStackParamList } from '../navigation/FidelidadeNavigator';
+import {
+  AppBar,
+  ErrorState,
+  Screen,
+  space,
+  toast,
+  useDelayedFlag,
+  useTabBarInset,
+  useTheme,
+} from '@omnistore/ui';
+import type { CartCoupon } from '../../../shared/types/coupon';
+import { BalancePill } from '../components/BalancePill';
+import { CouponTicket } from '../components/CouponTicket';
+import { LoyaltySkeleton } from '../components/LoyaltySkeleton';
+import { RedeemRequest, RedeemSheet } from '../components/RedeemSheet';
+import { useLoyaltyBalance } from '../hooks/useLoyaltyBalance';
 import { useCouponsQuery } from '../hooks/useLoyaltyQuery';
+import { FidelidadeStackParamList } from '../navigation/FidelidadeNavigator';
+import { toCartCoupon } from '../rules/cartCoupon';
 import { useLoyaltyStore } from '../store/useLoyaltyStore';
-import { Coupon } from '../types/loyalty';
 
-type Props = NativeStackScreenProps<FidelidadeStackParamList, 'Coupons'>;
+type Props = NativeStackScreenProps<FidelidadeStackParamList, 'Coupons'> & {
+  userId: number;
+  onUseCoupon?: (coupon: CartCoupon) => void;
+};
 
-export function CouponsScreen({ route, navigation }: Props) {
-  const { availablePoints } = route.params;
-  const { data: coupons = [] } = useCouponsQuery();
-  const { redeemedCoupons, redeemCoupon } = useLoyaltyStore();
+export function CouponsScreen({ navigation, userId, onUseCoupon }: Props) {
+  const { colors } = useTheme();
+  const { query, earned, available, redeemedIds } = useLoyaltyBalance(userId);
+  const coupons = useCouponsQuery();
+  const redeemCoupon = useLoyaltyStore(state => state.redeemCoupon);
+  const [request, setRequest] = useState<RedeemRequest>();
+  const [stampedId, setStampedId] = useState<string>();
+  const loading = query.isPending || coupons.isPending;
+  const showSkeleton = useDelayedFlag(loading);
   const tabBarInset = useTabBarInset();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useScrollToTop(scroll);
 
-  const handleRedeem = (coupon: Coupon) => {
-    if (availablePoints < coupon.pointsCost) {
-      Alert.alert(
-        'Saldo Insuficiente',
-        `Você precisa de ${coupon.pointsCost} pontos para resgatar este cupom.`,
-      );
-      return;
+  const close = () =>
+    setRequest(current => current && { ...current, open: false });
+
+  const confirm = () => {
+    if (!request) return;
+
+    close();
+    if (redeemCoupon(userId, request.coupon, earned)) {
+      setStampedId(request.coupon.id);
+      toast.show({ message: 'Cupom resgatado.' });
     }
-
-    redeemCoupon(coupon);
-    Alert.alert(
-      'Cupom Resgatado!',
-      `Use o código ${coupon.code} na sua próxima compra.`,
-      [{ text: 'OK', onPress: () => navigation.goBack() }],
-    );
   };
 
-  const renderCoupon = ({ item }: { item: Coupon }) => {
-    const isRedeemed = redeemedCoupons.some(c => c.id === item.id);
+  const renderCoupons = () => {
+    // Sem o saldo não dá para saber o que pode ser resgatado.
+    if (!query.data || !coupons.data) {
+      if (query.isError || coupons.isError) {
+        return (
+          <ErrorState
+            title="Não deu para carregar os cupons"
+            description="Confira a conexão com a internet."
+            onRetry={() => {
+              query.refetch();
+              coupons.refetch();
+            }}
+          />
+        );
+      }
+      return showSkeleton ? (
+        <LoyaltySkeleton
+          label="Carregando os cupons"
+          heights={[space[12] * 3, space[12] * 3, space[12] * 3]}
+        />
+      ) : null;
+    }
 
-    return (
-      <View style={styles.card}>
-        <View style={styles.info}>
-          <Text style={styles.code}>{item.code}</Text>
-          <Text style={styles.title}>{item.title}</Text>
-          <Text style={styles.description}>{item.description}</Text>
-        </View>
-
-        <TouchableOpacity
-          style={[
-            styles.button,
-            isRedeemed && styles.buttonRedeemed,
-            !isRedeemed &&
-              availablePoints < item.pointsCost &&
-              styles.buttonDisabled,
-          ]}
-          disabled={isRedeemed}
-          onPress={() => handleRedeem(item)}
-        >
-          <Text style={styles.buttonText}>
-            {isRedeemed ? 'Resgatado' : `${item.pointsCost} pts`}
-          </Text>
-        </TouchableOpacity>
-      </View>
-    );
+    return coupons.data.map(coupon => (
+      <CouponTicket
+        key={coupon.id}
+        coupon={coupon}
+        redeemed={redeemedIds.includes(coupon.id)}
+        missing={Math.max(0, coupon.pointsCost - available)}
+        stamped={stampedId === coupon.id}
+        onRedeem={() => setRequest({ coupon, balance: available, open: true })}
+        onUse={onUseCoupon && (() => onUseCoupon(toCartCoupon(coupon)))}
+      />
+    ));
   };
 
   return (
-    <Screen bottom="none">
-      <View style={styles.container}>
-        <Text style={styles.headerInfo}>
-          Seu saldo atual: {availablePoints} pts
-        </Text>
-        <FlatList
-          data={coupons}
-          keyExtractor={item => item.id}
-          renderItem={renderCoupon}
-          contentContainerStyle={[styles.list, { paddingBottom: tabBarInset }]}
-        />
-      </View>
-    </Screen>
+    <View style={[styles.fill, { backgroundColor: colors.bg }]}>
+      {/* Desenhado pela tela, e não pela pilha, para o saldo acompanhar. */}
+      <AppBar
+        title="Cupons"
+        onBack={navigation.goBack}
+        trailing={query.data && <BalancePill points={available} />}
+      />
+      <Screen bottom="none">
+        <ScrollView
+          ref={scroll}
+          contentContainerStyle={[
+            styles.content,
+            { paddingBottom: tabBarInset },
+          ]}
+        >
+          {renderCoupons()}
+        </ScrollView>
+      </Screen>
+      {request && (
+        <RedeemSheet {...request} onClose={close} onConfirm={confirm} />
+      )}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 16, paddingTop: 16 },
-  headerInfo: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#92400E',
-    marginBottom: 14,
-  },
-  list: { gap: 12 },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  info: { flex: 1, marginRight: 12 },
-  code: {
-    fontSize: 12,
-    fontWeight: 'bold',
-    color: '#D97706',
-    marginBottom: 4,
-  },
-  title: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
-  description: { fontSize: 13, color: '#6B7280', marginTop: 4 },
-  button: {
-    backgroundColor: '#D97706',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  buttonRedeemed: { backgroundColor: '#059669' },
-  buttonDisabled: { backgroundColor: '#9CA3AF' },
-  buttonText: { color: '#FFFFFF', fontWeight: 'bold', fontSize: 13 },
+  fill: { flex: 1 },
+  content: { paddingHorizontal: space[4], paddingTop: space[2], gap: space[3] },
 });

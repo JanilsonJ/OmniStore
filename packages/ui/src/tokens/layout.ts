@@ -16,6 +16,9 @@ export const BORDER_WIDTH = 1;
 
 export const stateOpacity = { pressed: 0.8, disabled: 0.5 } as const;
 
+/** Enfeites sobre superfícies coloridas, que não podem competir com o texto. */
+export const decorationOpacity = 0.3;
+
 export const appBarHeight = 56;
 
 /** Largura máxima de formulários e painéis em telas largas, em dp. */

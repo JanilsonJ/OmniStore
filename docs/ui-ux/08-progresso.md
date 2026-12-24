@@ -11,7 +11,8 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 | 2. Fundamentos e casca | Concluída em 24/12/2026 |
 | 3. Acesso e perfil | Concluída em 24/12/2026 |
 | 4. Loja | Concluída em 24/12/2026 |
-| 5 a 7 | Não iniciadas |
+| 5. Fidelidade | Concluída em 24/12/2026 |
+| 6 e 7 | Não iniciadas |
 
 ## Ambiente de referência
 
@@ -123,4 +124,22 @@ O autor avisou que não estaria disponível e pediu para seguir tomando as decis
 **Pendente:** o título que encolhe ao rolar e o crossfade da grade (documento 05); a paginação pode parar se o fim da lista for alcançado durante uma atualização.
 
 **Não verificado:** fluidez percebida do voo, do arrasto, do confete e da cascata; TalkBack; "Remover animações".
+
+## Fase 5: Fidelidade
+
+**Feito:** telas refeitas com saldo em contagem (worklet escrito no remote), "Extrato | Meus cupons", bilhetes de cupom, resgate em painel com selo; cupom mediado pelo host até o carrinho, com validação em runtime do que vem do outro build. `@omnistore/ui` 0.6.0.
+
+**Verificado no Note10+:** resgate, saldo atualizado, "Usar na Loja", desconto no carrinho e na revisão (R$ 8,94 − R$ 0,89 = R$ 8,05); a mesma troca entre os dois remotes no modo federado; "Trocar" abrindo os cupons mesmo sem a Fidelidade ter sido carregada. Capturas em [`img/fase-5/`](img/fase-5/).
+
+**Contrato:** `onUseCoupon`, `coupon`, `onCouponReceived`, `onOpenCoupons`, `showCoupons`, `onCouponsShown` e `userId` na Loja. O cupom leva só código, desconto, mínimo e categorias; a Loja recusa o que não conhece.
+
+**Decisões:** frete grátis aparece aplicado sem mudar o total, porque não há frete; o cupom sai do carrinho depois do pedido e continua em "Meus cupons"; pertence à conta que o aplicou.
+
+**Corrigido de antes:** resgates e pontos eram compartilhados entre contas e o resgate podia passar do saldo. Os resgates salvos antes desta fase são descartados, porque não diziam de quem eram.
+
+**Revisão:** no modo federado, "Trocar" não abria os cupons na primeira visita; uma regra nova dentro do desconto era ignorada. Os dois foram corrigidos.
+
+**Limitações:** um resgate vale usos ilimitados; os itens do carrinho ainda são compartilhados entre contas.
+
+**Não verificado:** fluidez da contagem e do selo, TalkBack, "Remover animações".
 

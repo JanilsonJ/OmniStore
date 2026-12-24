@@ -1,4 +1,6 @@
+import type { CartCoupon } from '../../../shared/types/coupon';
 import type { CartItem } from '../types/product';
+import { CouponOutcome, evaluateCoupon } from './coupon';
 
 const toCents = (value: number) => Math.round(value * 100);
 
@@ -35,10 +37,25 @@ export function savings(price: number, discountPercentage: number): number {
   return (toCents(price) - toCents(paid)) / 100;
 }
 
-export type OrderTotals = { subtotal: number; total: number };
+export type OrderTotals = {
+  subtotal: number;
+  total: number;
+  coupon?: { applied: CartCoupon; outcome: CouponOutcome };
+};
 
-/** Na Fase 5, o cupom entra aqui: entre o subtotal e o total. */
-export function orderTotals(items: readonly CartItem[]): OrderTotals {
+/** Subtotal, cupom (se houver) e total: a mesma conta no carrinho e na revisão. */
+export function orderTotals(
+  items: readonly CartItem[],
+  coupon?: CartCoupon | null,
+): OrderTotals {
   const subtotal = cartTotal(items);
-  return { subtotal, total: subtotal };
+  if (!coupon) return { subtotal, total: subtotal };
+
+  const outcome = evaluateCoupon(items, coupon);
+  const discount = outcome.status === 'applied' ? outcome.discount : 0;
+  return {
+    subtotal,
+    total: (toCents(subtotal) - toCents(discount)) / 100,
+    coupon: { applied: coupon, outcome },
+  };
 }

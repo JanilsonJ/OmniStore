@@ -17,6 +17,7 @@ import {
 import { formatMoney } from '../../../shared/utils/money';
 import { OrderSummary } from '../components/OrderSummary';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
+import { couponNote } from '../pricing/coupon';
 import { orderTotals } from '../pricing/price';
 import { useCartStore } from '../store/useCartStore';
 
@@ -38,8 +39,10 @@ export function ReviewScreen({ navigation }: Props) {
   const focused = useIsFocused();
   const clearCart = useCartStore(state => state.clearCart);
   // Foto do pedido: esvaziar o carrinho não muda a tela que está saindo.
-  const [items] = useState(() => useCartStore.getState().items);
-  const totals = orderTotals(items);
+  const [{ items, coupon }] = useState(() => useCartStore.getState());
+  const totals = orderTotals(items, coupon);
+  const note =
+    totals.coupon && couponNote(totals.coupon.applied, totals.coupon.outcome);
 
   // Um "Desfazer" pendente mudaria o carrinho por baixo da revisão.
   useEffect(() => toast.clear(), []);
@@ -97,6 +100,13 @@ export function ReviewScreen({ navigation }: Props) {
         <Section title="Resumo">
           <View style={styles.summary}>
             <OrderSummary {...totals} />
+            {totals.coupon && note && (
+              <Text variant="caption" color="textMuted">
+                {totals.coupon.outcome.status === 'applied'
+                  ? note
+                  : `Cupom ${totals.coupon.applied.code} não aplicado. ${note}`}
+              </Text>
+            )}
           </View>
         </Section>
       </ScrollView>

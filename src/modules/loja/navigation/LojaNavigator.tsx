@@ -28,9 +28,14 @@ const renderCartButton = (onPress: () => void) => () =>
 type Props = {
   onFocusModeChange?: (focused: boolean) => void;
   onOpenHome?: () => void;
+  onOpenCoupons?: () => void;
 };
 
-export function LojaNavigator({ onFocusModeChange, onOpenHome }: Props) {
+export function LojaNavigator({
+  onFocusModeChange,
+  onOpenHome,
+  onOpenCoupons,
+}: Props) {
   const fade = useStackAnimation('fade');
   const cartAnimation = useStackAnimation('slide_from_right');
   const reviewAnimation = useStackAnimation('slide_from_bottom');
@@ -75,9 +80,10 @@ export function LojaNavigator({ onFocusModeChange, onOpenHome }: Props) {
       />
       <Stack.Screen
         name="Cart"
-        component={CartScreen}
         options={{ headerShown: false, animation: cartAnimation }}
-      />
+      >
+        {props => <CartScreen {...props} onOpenCoupons={onOpenCoupons} />}
+      </Stack.Screen>
       <Stack.Screen
         name="Review"
         component={ReviewScreen}

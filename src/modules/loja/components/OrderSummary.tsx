@@ -4,8 +4,8 @@ import { space, Text } from '@omnistore/ui';
 import { formatMoney } from '../../../shared/utils/money';
 import type { OrderTotals } from '../pricing/price';
 
-/** Subtotal e total, no carrinho e na revisão. */
-export function OrderSummary({ subtotal, total }: OrderTotals) {
+/** Subtotal, desconto do cupom e total, no carrinho e na revisão. */
+export function OrderSummary({ subtotal, total, coupon }: OrderTotals) {
   return (
     <View style={styles.summary}>
       <View accessible style={styles.row}>
@@ -16,7 +16,18 @@ export function OrderSummary({ subtotal, total }: OrderTotals) {
           {formatMoney(subtotal)}
         </Text>
       </View>
-      {/* A linha do cupom (Fase 5) entra aqui. */}
+      {coupon?.outcome.status === 'applied' && (
+        <View accessible style={styles.row}>
+          <Text variant="caption" color="success">
+            Cupom {coupon.applied.code}
+          </Text>
+          <Text variant="caption" color="success">
+            {coupon.applied.discount.kind === 'freeShipping'
+              ? 'Frete grátis'
+              : `− ${formatMoney(coupon.outcome.discount)}`}
+          </Text>
+        </View>
+      )}
       <View accessible style={styles.row}>
         <Text variant="title3">Total</Text>
         <Text variant="title2">{formatMoney(total)}</Text>

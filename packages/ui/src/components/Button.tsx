@@ -20,10 +20,10 @@ export type ButtonProps = {
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   /**
-   * Significado da ação. `danger` tem uma só aparência (fundo suave) e ignora
-   * o `variant`.
+   * Significado da ação. `danger` (fundo suave) e `loyalty` (amarelo solar,
+   * ações de pontos) têm uma só aparência cada e ignoram o `variant`.
    */
-  tone?: 'neutral' | 'danger';
+  tone?: 'neutral' | 'danger' | 'loyalty';
   size?: 'sm' | 'md' | 'lg';
   /** Ícone antes do rótulo. */
   leading?: IconName;
@@ -46,7 +46,10 @@ type Palette = {
   content: ColorToken;
 };
 
-const DANGER: Palette = { background: 'dangerSoft', content: 'danger' };
+const TONES: Record<'danger' | 'loyalty', Palette> = {
+  danger: { background: 'dangerSoft', content: 'danger' },
+  loyalty: { background: 'sun', content: 'onSun' },
+};
 
 const PALETTE: Record<Variant, Palette> = {
   primary: { background: 'primary', content: 'onPrimary' },
@@ -77,7 +80,7 @@ export function Button({
   accessibilityLabel = label,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const palette = tone === 'danger' ? DANGER : PALETTE[variant];
+  const palette = tone === 'neutral' ? PALETTE[variant] : TONES[tone];
   const { content } = palette;
   const blocked = disabled || loading;
 

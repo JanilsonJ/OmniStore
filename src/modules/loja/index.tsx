@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { LojaModuleProps } from '../../shared/types/modules';
 import { FlyToCartProvider } from './components/FlyToCart';
+import { useCouponInbox } from './hooks/useCouponInbox';
 import { LojaNavigator } from './navigation/LojaNavigator';
 import { selectCartCount, useCartStore } from './store/useCartStore';
 
@@ -8,8 +9,13 @@ export function LojaModule({
   onCartCountChange,
   onFocusModeChange,
   onOpenHome,
+  userId,
+  coupon,
+  onCouponReceived,
+  onOpenCoupons,
 }: LojaModuleProps) {
   const totalCount = useCartStore(selectCartCount);
+  useCouponInbox(userId, coupon, onCouponReceived);
 
   useEffect(() => {
     onCartCountChange?.(totalCount);
@@ -23,6 +29,7 @@ export function LojaModule({
       <LojaNavigator
         onFocusModeChange={onFocusModeChange}
         onOpenHome={onOpenHome}
+        onOpenCoupons={onOpenCoupons}
       />
     </FlyToCartProvider>
   );

@@ -8,8 +8,10 @@ import { space } from '../tokens/spacing';
 import { SegmentThumb } from './SegmentThumb';
 
 export type SegmentedControlProps<Value extends string> = {
-  /** Título visível do grupo, também lido pelo leitor de tela. */
+  /** Título do grupo, também lido pelo leitor de tela. */
   label: string;
+  /** Esconde o título na tela quando as próprias opções já dizem o assunto. */
+  labelHidden?: boolean;
   options: ReadonlyArray<{ value: Value; label: string }>;
   value: Value;
   onChange: (value: Value) => void;
@@ -18,6 +20,7 @@ export type SegmentedControlProps<Value extends string> = {
 /** Escolha única entre poucas opções, lado a lado. */
 export function SegmentedControl<Value extends string>({
   label,
+  labelHidden = false,
   options,
   value,
   onChange,
@@ -28,9 +31,11 @@ export function SegmentedControl<Value extends string>({
 
   return (
     <View style={styles.group}>
-      <Text variant="label" color="textMuted">
-        {label}
-      </Text>
+      {!labelHidden && (
+        <Text variant="label" color="textMuted">
+          {label}
+        </Text>
+      )}
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label}

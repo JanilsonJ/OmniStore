@@ -9,6 +9,7 @@ import { FidelidadeModule, LojaModule } from 'host-domains';
 import { ProfileNavigator } from './ProfileNavigator';
 import { FloatingTabBar } from './tabBar/FloatingTabBar';
 import type { TabName } from './tabBar/tabs';
+import { useCouponHandoff } from './useCouponHandoff';
 import { useTabTransition } from './useTabTransition';
 
 export type MainTabParamList = Record<TabName, undefined>;
@@ -20,6 +21,7 @@ export function MainTabNavigator() {
   const [cartCount, setCartCount] = useState(0);
   const [lojaFocusMode, setLojaFocusMode] = useState(false);
   const transition = useTabTransition();
+  const coupons = useCouponHandoff();
 
   if (!user || !accessToken) {
     return null;
@@ -46,6 +48,13 @@ export function MainTabNavigator() {
       <Tab.Screen name="Loja">
         {({ navigation }) => (
           <LojaModule
+            userId={user.id}
+            coupon={coupons.coupon}
+            onCouponReceived={coupons.onCouponReceived}
+            onOpenCoupons={() => {
+              coupons.requestCoupons();
+              navigation.navigate('Fidelidade');
+            }}
             onCartCountChange={setCartCount}
             onFocusModeChange={setLojaFocusMode}
             onOpenHome={() => navigation.navigate('Inicio')}
@@ -54,7 +63,17 @@ export function MainTabNavigator() {
       </Tab.Screen>
 
       <Tab.Screen name="Fidelidade">
-        {() => <FidelidadeModule userId={user.id} />}
+        {({ navigation }) => (
+          <FidelidadeModule
+            userId={user.id}
+            showCoupons={coupons.showCoupons}
+            onCouponsShown={coupons.onCouponsShown}
+            onUseCoupon={coupon => {
+              coupons.sendCoupon(coupon);
+              navigation.navigate('Loja');
+            }}
+          />
+        )}
       </Tab.Screen>
 
       <Tab.Screen name="Perfil" component={ProfileNavigator} />

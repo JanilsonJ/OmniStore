@@ -1,3 +1,5 @@
+import type { CartCoupon } from '../../../shared/types/coupon';
+
 export interface UserCartHistory {
   id: number;
   total: number;
@@ -11,9 +13,9 @@ export interface UserCartsResponse {
   total: number;
 }
 
-export interface Coupon {
+/** O cupom da Fidelidade: as regras que a Loja recebe mais a vitrine daqui. */
+export interface Coupon extends CartCoupon {
   id: string;
-  code: string;
   title: string;
   description: string;
   pointsCost: number;
