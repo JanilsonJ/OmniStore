@@ -16,3 +16,15 @@ declare module 'omnistore_fidelidade/Module' {
     import('../../shared/types/modules').FidelidadeModuleProps
   >;
 }
+
+declare module 'omnistore_loja/HomeShelf' {
+  export const HomeShelf: import('react').ComponentType<
+    import('../../shared/types/modules').HomeShelfProps
+  >;
+}
+
+declare module 'omnistore_fidelidade/PointsSummary' {
+  export const PointsSummary: import('react').ComponentType<
+    import('../../shared/types/modules').PointsSummaryProps
+  >;
+}

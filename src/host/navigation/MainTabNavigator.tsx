@@ -10,6 +10,7 @@ import { ProfileNavigator } from './ProfileNavigator';
 import { FloatingTabBar } from './tabBar/FloatingTabBar';
 import type { TabName } from './tabBar/tabs';
 import { useCouponHandoff } from './useCouponHandoff';
+import { useStoreHandoff } from './useStoreHandoff';
 import { useTabTransition } from './useTabTransition';
 
 export type MainTabParamList = Record<TabName, undefined>;
@@ -22,6 +23,7 @@ export function MainTabNavigator() {
   const [lojaFocusMode, setLojaFocusMode] = useState(false);
   const transition = useTabTransition();
   const coupons = useCouponHandoff();
+  const store = useStoreHandoff();
 
   if (!user || !accessToken) {
     return null;
@@ -43,12 +45,33 @@ export function MainTabNavigator() {
       tabBar={renderTabBar}
       screenOptions={{ headerShown: false, ...transition }}
     >
-      <Tab.Screen name="Inicio" component={HomeScreen} />
+      <Tab.Screen name="Inicio">
+        {({ navigation }) => (
+          <HomeScreen
+            cartCount={cartCount}
+            onCartCountChange={setCartCount}
+            onOpenStore={request => {
+              store.sendRequest(request);
+              navigation.navigate('Loja');
+            }}
+            onOpenCoupons={() => {
+              coupons.requestCoupons();
+              navigation.navigate('Fidelidade');
+            }}
+          />
+        )}
+      </Tab.Screen>
 
-      <Tab.Screen name="Loja">
+      <Tab.Screen
+        name="Loja"
+        // Um atalho que a Loja não abriu (remote fora do ar) não vale para depois.
+        listeners={{ blur: store.onRequestReceived }}
+      >
         {({ navigation }) => (
           <LojaModule
             userId={user.id}
+            request={store.request}
+            onRequestReceived={store.onRequestReceived}
             coupon={coupons.coupon}
             onCouponReceived={coupons.onCouponReceived}
             onOpenCoupons={() => {

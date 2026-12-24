@@ -6,12 +6,18 @@ import { space, useTheme } from '@omnistore/ui';
 import { useSharedProductImage } from '../hooks/useSharedProductImage';
 import type { Product } from '../types/product';
 
+type Props = {
+  product: Product;
+  /** A foto veio voando do cartão do catálogo, e volta para ele. */
+  shared: boolean;
+};
+
 /** Foto no topo da página do produto, por baixo da barra de status. */
-export function ProductHero({ product }: { product: Product }) {
+export function ProductHero({ product, shared }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const sharedImage = useSharedProductImage(product.id);
+  const sharedImage = useSharedProductImage(product.id, shared);
   const [fullLoaded, setFullLoaded] = useState(false);
   const full = product.images[0];
   // Em paisagem a largura faria a foto ocupar a tela toda.

@@ -23,15 +23,48 @@ import {
 import { AddToCartFooter } from '../components/AddToCartFooter';
 import { CartButton } from '../components/CartButton';
 import { ProductHero } from '../components/ProductHero';
+import { ProductPlaceholder } from '../components/ProductPlaceholder';
 import { useAddToCart } from '../hooks/useAddToCart';
+import { useProductQuery } from '../hooks/useProductQuery';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
 import { savings } from '../pricing/price';
 import { priceTagProps } from '../pricing/priceTagProps';
+import type { Product } from '../types/product';
 
 type Props = NativeStackScreenProps<LojaStackParamList, 'ProductDetail'>;
 
 export function ProductDetailScreen({ route, navigation }: Props) {
-  const { product } = route.params;
+  const { params } = route;
+  const query = useProductQuery(
+    'productId' in params ? params.productId : undefined,
+  );
+  const product = 'product' in params ? params.product : query.data;
+
+  if (!product) {
+    return (
+      <ProductPlaceholder
+        failed={query.isError}
+        onRetry={() => query.refetch()}
+        onBack={navigation.goBack}
+      />
+    );
+  }
+
+  return (
+    <ProductPage
+      product={product}
+      sharedImage={'product' in params}
+      navigation={navigation}
+    />
+  );
+}
+
+type PageProps = Pick<Props, 'navigation'> & {
+  product: Product;
+  sharedImage: boolean;
+};
+
+function ProductPage({ product, sharedImage, navigation }: PageProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const openCart = () => navigation.navigate('Cart');
@@ -43,7 +76,7 @@ export function ProductDetailScreen({ route, navigation }: Props) {
     <Screen bottom="system">
       <View style={styles.body}>
         <ScrollView>
-          <ProductHero product={product} />
+          <ProductHero product={product} shared={sharedImage} />
 
           <View style={styles.content}>
             <View style={styles.heading}>

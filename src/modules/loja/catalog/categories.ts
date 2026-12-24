@@ -33,6 +33,20 @@ export const CATEGORIES: readonly Category[] = [
   { slug: 'vehicle', label: 'Veículos' },
 ];
 
+const SHORTCUTS = [
+  'smartphones',
+  'laptops',
+  'mobile-accessories',
+  'womens-shoes',
+  'womens-bags',
+];
+
+/** As categorias em destaque no Início. Todas têm ícone. */
+export const SHORTCUT_CATEGORIES = CATEGORIES.filter(
+  (category): category is Required<Category> =>
+    SHORTCUTS.includes(category.slug) && category.icon !== undefined,
+);
+
 /** Uma categoria nova na API aparece com o nome original. */
 export function categoryLabel(slug: string): string {
   return CATEGORIES.find(category => category.slug === slug)?.label ?? slug;

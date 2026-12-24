@@ -5,9 +5,10 @@ import {
   productsPath,
   refineProducts,
 } from '../catalog/catalogQuery';
-import { ProductsResponse, ProductSuggestion } from '../types/product';
+import { Product, ProductsResponse, ProductSuggestion } from '../types/product';
 
 const SUGGESTION_COUNT = 5;
+const DEAL_COUNT = 10;
 
 export const lojaService = {
   async getProductsPage(
@@ -27,6 +28,17 @@ export const lojaService = {
       skip: 0,
       limit: products.length,
     };
+  },
+
+  async getDeals(): Promise<Product[]> {
+    const { products } = await apiRequest<ProductsResponse>(
+      `/products?limit=${DEAL_COUNT}&sortBy=discountPercentage&order=desc`,
+    );
+    return products;
+  },
+
+  getProduct(id: number): Promise<Product> {
+    return apiRequest<Product>(`/products/${id}`);
   },
 
   async getSuggestions(term: string): Promise<ProductSuggestion[]> {

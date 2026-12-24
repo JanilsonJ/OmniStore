@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import { LojaModuleProps } from '../../shared/types/modules';
 import { FlyToCartProvider } from './components/FlyToCart';
+import { useCartCountReport } from './hooks/useCartCountReport';
 import { useCouponInbox } from './hooks/useCouponInbox';
 import { LojaNavigator } from './navigation/LojaNavigator';
-import { selectCartCount, useCartStore } from './store/useCartStore';
 
 export function LojaModule({
   onCartCountChange,
@@ -13,13 +13,11 @@ export function LojaModule({
   coupon,
   onCouponReceived,
   onOpenCoupons,
+  request,
+  onRequestReceived,
 }: LojaModuleProps) {
-  const totalCount = useCartStore(selectCartCount);
+  useCartCountReport(onCartCountChange);
   useCouponInbox(userId, coupon, onCouponReceived);
-
-  useEffect(() => {
-    onCartCountChange?.(totalCount);
-  }, [totalCount, onCartCountChange]);
 
   // Cobre a queda do módulo numa tela de foco: o erro desmonta esta árvore.
   useEffect(() => () => onFocusModeChange?.(false), [onFocusModeChange]);
@@ -30,6 +28,8 @@ export function LojaModule({
         onFocusModeChange={onFocusModeChange}
         onOpenHome={onOpenHome}
         onOpenCoupons={onOpenCoupons}
+        request={request}
+        onRequestReceived={onRequestReceived}
       />
     </FlyToCartProvider>
   );

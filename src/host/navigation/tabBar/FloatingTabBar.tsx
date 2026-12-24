@@ -63,9 +63,12 @@ export function FloatingTabBar({
   const scroll = usePreferencesStore(s => s.tabBarScroll);
   const names = state.routes.map(route => route.name as TabName);
 
-  // Só a Loja informa rolagem, mas a trava aqui evita herdar o estado dela.
+  // Só o Início e o catálogo informam rolagem; a trava aqui evita que as outras
+  // abas herdem o estado deles.
   const compact =
-    scroll === 'shrink' && scrolledDown && names[state.index] === 'Loja';
+    scroll === 'shrink' &&
+    scrolledDown &&
+    (names[state.index] === 'Inicio' || names[state.index] === 'Loja');
   const width = barWidth(window.width - insets.left - insets.right, compact);
   const height = compact ? floatingTabBar.compactHeight : floatingTabBar.height;
   const bottom = Math.max(

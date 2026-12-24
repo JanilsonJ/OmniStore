@@ -12,7 +12,8 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 | 3. Acesso e perfil | Concluída em 24/12/2026 |
 | 4. Loja | Concluída em 24/12/2026 |
 | 5. Fidelidade | Concluída em 24/12/2026 |
-| 6 e 7 | Não iniciadas |
+| 6. Início federado | Concluída em 24/12/2026 |
+| 7. Qualidade | Não iniciada |
 
 ## Ambiente de referência
 
@@ -142,4 +143,20 @@ O autor avisou que não estaria disponível e pediu para seguir tomando as decis
 **Limitações:** um resgate vale usos ilimitados; os itens do carrinho ainda são compartilhados entre contas.
 
 **Não verificado:** fluidez da contagem e do selo, TalkBack, "Remover animações".
+
+## Fase 6: Início federado
+
+**Feito:** dois exposes novos, `omnistore_loja/HomeShelf` e `omnistore_fidelidade/PointsSummary`, compostos pelo host com saudação e busca. Cada bloco tem espera, erro e nova tentativa próprios. Atalhos do Início vão para a Loja pelo contrato `StoreRequest`, validado em runtime. O contador do carrinho aparece sem a aba Loja ter sido aberta.
+
+**Verificado no Note10+, modo federado:** com o servidor da Loja desligado, o saldo carrega e só o bloco da Loja mostra erro; ligando o servidor, "Tentar novamente" baixa o remote sem reiniciar o app. Categoria, produto, busca e carrinho abrem no lugar certo com a Loja nunca montada. Capturas em [`img/fase-6/`](img/fase-6/).
+
+**Aprendizado de federation:** num remote recém-carregado, um `navigate()` dentro de efeito de montagem é desfeito pelo estado inicial do navegador; a navegação precisa ser adiada um ciclo. Só aparece no modo federado. Mudar `exposes` exige reiniciar os servidores.
+
+**Compatibilidade:** um remote publicado antes desta fase deixa o bloco do Início em erro e as abas funcionando; os atalhos só abrem a aba. Depois de publicar um remote novo é preciso reiniciar o app, porque o manifest fica em cache (deduzido do runtime, não testado).
+
+**Decisões:** `{screen: 'search'}` e `onRequestReceived` no contrato; produto aberto pelo Início entra com fade, sem imagem compartilhada, e "Voltar" leva ao catálogo; "Ver todos" abre o catálogo por relevância; um atalho não atendido é descartado ao sair da aba.
+
+**Riscos:** os dois remotes passaram a ser baixados na abertura do app; o custo não foi medido.
+
+**Não verificado:** fluidez da cascata e da troca do skeleton pelo conteúdo, TalkBack, fonte grande e paisagem no Início.
 

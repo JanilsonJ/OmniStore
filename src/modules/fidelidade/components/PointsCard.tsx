@@ -13,8 +13,8 @@ import { formatPoints } from '../rules/points';
 
 type Props = {
   available: number;
-  earned: number;
-  spent: number;
+  /** Sem ele, o cartão é o resumo compacto do Início. */
+  history?: { earned: number; spent: number };
   message?: string;
   /** `false` com a tela coberta, para a contagem esperar. */
   active: boolean;
@@ -24,8 +24,7 @@ type Props = {
 /** Cartão de saldo, com o atalho para os cupons. */
 export function PointsCard({
   available,
-  earned,
-  spent,
+  history,
   message,
   active,
   onOpenCoupons,
@@ -58,14 +57,16 @@ export function PointsCard({
           </Text>
         </View>
       </View>
-      <View style={styles.row}>
-        <Text variant="caption" color="onHeroMuted">
-          Acumulados {formatPoints(earned)}
-        </Text>
-        <Text variant="caption" color="onHeroMuted">
-          Usados {formatPoints(spent)}
-        </Text>
-      </View>
+      {history && (
+        <View style={styles.row}>
+          <Text variant="caption" color="onHeroMuted">
+            Acumulados {formatPoints(history.earned)}
+          </Text>
+          <Text variant="caption" color="onHeroMuted">
+            Usados {formatPoints(history.spent)}
+          </Text>
+        </View>
+      )}
       <View style={[styles.row, styles.footer]}>
         <View style={styles.message}>
           {message && (

@@ -11,12 +11,18 @@ export const REMOTES = {
   loja: {
     name: 'omnistore_loja',
     port: 9002,
-    exposes: { './Module': './src/modules/loja/index.tsx' },
+    exposes: {
+      './Module': './src/modules/loja/index.tsx',
+      './HomeShelf': './src/modules/loja/HomeShelf.tsx',
+    },
   },
   fidelidade: {
     name: 'omnistore_fidelidade',
     port: 9003,
-    exposes: { './Module': './src/modules/fidelidade/index.tsx' },
+    exposes: {
+      './Module': './src/modules/fidelidade/index.tsx',
+      './PointsSummary': './src/modules/fidelidade/PointsSummary.tsx',
+    },
   },
 };
 

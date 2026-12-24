@@ -54,7 +54,7 @@ export function ProfileScreen({ navigation }: Props) {
           onChange={setTabBarStyle}
         />
         <SegmentedControl
-          label="Barra ao rolar o catálogo"
+          label="Barra ao rolar"
           options={[
             { value: 'fixed', label: 'Fixa' },
             { value: 'shrink', label: 'Encolher' },

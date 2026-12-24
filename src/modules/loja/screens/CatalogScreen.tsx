@@ -20,6 +20,7 @@ import {
   useTabBarInset,
   useTheme,
 } from '@omnistore/ui';
+import type { StoreRequest } from '../../../shared/types/modules';
 import { CatalogHeader } from '../components/CatalogHeader';
 import { CatalogPlaceholder } from '../components/CatalogPlaceholder';
 import { FilterSheet } from '../components/FilterSheet';
@@ -28,13 +29,22 @@ import { useAddToCart } from '../hooks/useAddToCart';
 import { useFirstLoadCascade } from '../hooks/useFirstLoadCascade';
 import { GRID_GAP, GRID_MARGIN, useGridColumns } from '../hooks/useGridColumns';
 import { useProductsQuery } from '../hooks/useProductsQuery';
+import { useStoreRequestInbox } from '../hooks/useStoreRequestInbox';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
 import { useCatalogStore } from '../store/useCatalogStore';
 import { Product } from '../types/product';
 
-type Props = NativeStackScreenProps<LojaStackParamList, 'Catalog'>;
+type Props = NativeStackScreenProps<LojaStackParamList, 'Catalog'> & {
+  request?: StoreRequest;
+  onRequestReceived?: () => void;
+};
 
-export function CatalogScreen({ navigation }: Props) {
+export function CatalogScreen({
+  navigation,
+  request,
+  onRequestReceived,
+}: Props) {
+  useStoreRequestInbox(navigation, request, onRequestReceived);
   const { colors } = useTheme();
   const { search, category, sort, clearFilters } = useCatalogStore();
   const query = useProductsQuery({ search, category, sort });
@@ -50,11 +60,12 @@ export function CatalogScreen({ navigation }: Props) {
   // Tocar na aba ativa volta ao topo.
   useScrollToTop(list);
 
-  // Outra lista começa do topo, e sem rolagem a barra ficaria encolhida.
+  // Outra lista, ou um atalho do host, começa do topo; e sem rolagem a barra
+  // ficaria encolhida.
   useEffect(() => {
     list.current?.scrollToOffset({ offset: 0, animated: false });
     tabBarChrome.expand();
-  }, [search, category, sort]);
+  }, [search, category, sort, request]);
 
   const refresh = async () => {
     setRefreshing(true);

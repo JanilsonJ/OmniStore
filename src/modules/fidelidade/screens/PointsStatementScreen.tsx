@@ -72,8 +72,7 @@ export function PointsStatementScreen({
       return (
         <PointsCard
           available={available}
-          earned={earned}
-          spent={spent}
+          history={{ earned, spent }}
           message={balanceMessage(available, coupons, redeemedIds)}
           active={focused}
           onOpenCoupons={openCoupons}

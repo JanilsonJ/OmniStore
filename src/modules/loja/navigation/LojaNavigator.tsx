@@ -1,6 +1,11 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { appBarHeader, useStackAnimation } from '@omnistore/ui';
+import {
+  appBarHeader,
+  useReducedMotion,
+  useStackAnimation,
+} from '@omnistore/ui';
+import type { StoreRequest } from '../../../shared/types/modules';
 import { CartButton } from '../components/CartButton';
 import { Product } from '../types/product';
 import { CatalogScreen } from '../screens/CatalogScreen';
@@ -14,7 +19,8 @@ import { boundaryLayout } from './ScreenBoundary';
 export type LojaStackParamList = {
   Catalog: undefined;
   Search: undefined;
-  ProductDetail: { product: Product };
+  /** Do catálogo vem o produto pronto; de um atalho, só o id. */
+  ProductDetail: { product: Product } | { productId: number };
   Cart: undefined;
   Review: undefined;
   OrderConfirmed: undefined;
@@ -29,14 +35,20 @@ type Props = {
   onFocusModeChange?: (focused: boolean) => void;
   onOpenHome?: () => void;
   onOpenCoupons?: () => void;
+  request?: StoreRequest;
+  onRequestReceived?: () => void;
 };
 
 export function LojaNavigator({
   onFocusModeChange,
   onOpenHome,
   onOpenCoupons,
+  request,
+  onRequestReceived,
 }: Props) {
   const fade = useStackAnimation('fade');
+  // Vindo de um atalho não há foto para compartilhar: a página sobe.
+  const fadeUp = useReducedMotion() ? 'fade' : 'fade_from_bottom';
   const cartAnimation = useStackAnimation('slide_from_right');
   const reviewAnimation = useStackAnimation('slide_from_bottom');
   // O host troca de aba antes de o catálogo receber o foco de volta: sem avisar
@@ -59,12 +71,19 @@ export function LojaNavigator({
     >
       <Stack.Screen
         name="Catalog"
-        component={CatalogScreen}
         options={({ navigation }) => ({
           title: 'Loja',
           headerRight: renderCartButton(() => navigation.navigate('Cart')),
         })}
-      />
+      >
+        {props => (
+          <CatalogScreen
+            {...props}
+            request={request}
+            onRequestReceived={onRequestReceived}
+          />
+        )}
+      </Stack.Screen>
       <Stack.Screen
         name="Search"
         component={SearchScreen}
@@ -76,7 +95,10 @@ export function LojaNavigator({
         component={ProductDetailScreen}
         // Com `fade`, a foto compartilhada é o único movimento; os botões ficam
         // sobre ela, no lugar do cabeçalho.
-        options={{ headerShown: false, animation: fade }}
+        options={({ route }) => ({
+          headerShown: false,
+          animation: 'productId' in route.params ? fadeUp : fade,
+        })}
       />
       <Stack.Screen
         name="Cart"
