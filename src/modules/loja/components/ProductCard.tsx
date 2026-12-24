@@ -1,27 +1,53 @@
-import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useRef } from 'react';
+import { Pressable, StyleSheet, View, ViewInstance } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { motion, pressScale, useReducedMotion } from '@omnistore/ui';
-import { formatMoney } from '../../../shared/utils/money';
+import {
+  BORDER_WIDTH,
+  describePrice,
+  describeRating,
+  IconButton,
+  MIN_TOUCH_TARGET,
+  motion,
+  pressScale,
+  PriceTag,
+  radius,
+  Rating,
+  space,
+  Text,
+  useReducedMotion,
+  useTheme,
+} from '@omnistore/ui';
+import { useSharedProductImage } from '../hooks/useSharedProductImage';
+import { priceTagProps } from '../pricing/priceTagProps';
 import { Product } from '../types/product';
+
+/** Largura sobre altura da área da foto. */
+export const IMAGE_ASPECT_RATIO = 1.15;
 
 type Props = {
   product: Product;
+  width: number;
   onPress: (product: Product) => void;
+  /** `source` é o botão tocado, de onde a miniatura sai. */
+  onAdd: (product: Product, source: ViewInstance | null) => void;
 };
 
 /** Cartão do catálogo, que encolhe enquanto está pressionado. */
-export function ProductCard({ product, onPress }: Props) {
+export function ProductCard({ product, width, onPress, onAdd }: Props) {
+  const { colors } = useTheme();
   const scale = useSharedValue(1);
   const reduced = useReducedMotion();
   // Worklet escrito dentro do remote: é o que o estudo quer ver rodando.
   const scaleStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.get() }],
   }));
+  const price = priceTagProps(product);
+  const sharedImage = useSharedProductImage(product.id);
+  const addButton = useRef<ViewInstance>(null);
 
   const animateTo = (value: number) => {
     if (reduced) return;
@@ -29,54 +55,76 @@ export function ProductCard({ product, onPress }: Props) {
   };
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => onPress(product)}
-      onPressIn={() => animateTo(pressScale)}
-      // Também dispara quando a lista assume o toque para rolar.
-      onPressOut={() => animateTo(1)}
+    <Animated.View
+      style={[
+        styles.card,
+        {
+          width,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+        },
+        scaleStyle,
+      ]}
     >
-      <Animated.View style={[styles.card, scaleStyle]}>
-        <Image source={{ uri: product.thumbnail }} style={styles.thumbnail} />
-        <View style={styles.cardBody}>
-          <Text style={styles.category}>{product.category}</Text>
-          <Text style={styles.productTitle} numberOfLines={2}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[
+          product.title,
+          describeRating(product.rating),
+          describePrice(price),
+        ].join('. ')}
+        onPress={() => onPress(product)}
+        onPressIn={() => animateTo(pressScale)}
+        // Também dispara quando a lista assume o toque para rolar.
+        onPressOut={() => animateTo(1)}
+        style={styles.press}
+      >
+        {/* O rótulo do botão já diz tudo: a nota e o preço não viram focos. */}
+        <View
+          style={styles.body}
+          importantForAccessibility="no-hide-descendants"
+        >
+          <View style={[styles.imageArea, { backgroundColor: colors.muted }]}>
+            <Animated.Image
+              {...sharedImage}
+              source={{ uri: product.thumbnail }}
+              style={StyleSheet.absoluteFill}
+              resizeMode="contain"
+            />
+          </View>
+          <Text variant="label" numberOfLines={2}>
             {product.title}
           </Text>
-          <Text style={styles.price}>{formatMoney(product.price)}</Text>
+          <Rating value={product.rating} />
+          <View style={styles.price}>
+            <PriceTag {...price} />
+          </View>
         </View>
-      </Animated.View>
-    </Pressable>
+      </Pressable>
+      {/* Irmão do cartão, e não filho, para o TalkBack alcançar os dois. */}
+      <View ref={addButton} collapsable={false} style={styles.add}>
+        <IconButton
+          icon="plus"
+          variant="filled"
+          accessibilityLabel={`Adicionar ${product.title} ao carrinho`}
+          onPress={() => onAdd(product, addButton.current)}
+        />
+      </View>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
+  // Estica até a altura do cartão vizinho na mesma linha.
+  card: { flexGrow: 1, borderWidth: BORDER_WIDTH, borderRadius: radius.xl },
+  press: { flexGrow: 1 },
+  body: { flexGrow: 1, padding: space[2], gap: space[1] },
+  imageArea: {
+    aspectRatio: IMAGE_ASPECT_RATIO,
+    borderRadius: radius.md,
+    overflow: 'hidden',
   },
-  thumbnail: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-    backgroundColor: '#F3F4F6',
-  },
-  cardBody: { flex: 1, marginLeft: 12, justifyContent: 'center' },
-  category: {
-    fontSize: 11,
-    textTransform: 'uppercase',
-    color: '#6B7280',
-    fontWeight: '600',
-  },
-  productTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginVertical: 4,
-  },
-  price: { fontSize: 16, fontWeight: 'bold', color: '#059669' },
+  // Embaixo mesmo com o título numa linha só, e sem passar sob o botão.
+  price: { marginTop: 'auto', marginRight: MIN_TOUCH_TARGET - space[2] },
+  add: { position: 'absolute', right: 0, bottom: 0 },
 });

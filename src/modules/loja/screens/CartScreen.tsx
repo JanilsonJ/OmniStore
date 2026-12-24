@@ -1,145 +1,129 @@
 import React, { useEffect } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LayoutAnimationConfig,
+  LinearTransition,
+} from 'react-native-reanimated';
+import { useIsFocused } from '@react-navigation/native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
-  Alert,
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { Screen, toast } from '@omnistore/ui';
-import { formatMoney } from '../../../shared/utils/money';
-import { useCartStore } from '../store/useCartStore';
-import { CartItem } from '../types/product';
+  AppBar,
+  Button,
+  EmptyState,
+  FixedFooter,
+  motion,
+  Screen,
+  space,
+  toast,
+  useReducedMotion,
+  useTheme,
+} from '@omnistore/ui';
+import { CartLine } from '../components/CartLine';
+import { OrderSummary } from '../components/OrderSummary';
+import { LojaStackParamList } from '../navigation/LojaNavigator';
+import { orderTotals } from '../pricing/price';
+import { selectCartCount, useCartStore } from '../store/useCartStore';
 
-export function CartScreen() {
-  const { items, updateQuantity, clearCart } = useCartStore();
+type Props = NativeStackScreenProps<LojaStackParamList, 'Cart'>;
 
-  // Um "foi para o carrinho" pendente cobriria o botão de finalizar.
+export function CartScreen({ navigation }: Props) {
+  const { colors } = useTheme();
+  const { items, updateQuantity, removeItem, restoreItem } = useCartStore();
+  const count = useCartStore(selectCartCount);
+  const reduced = useReducedMotion();
+  const focused = useIsFocused();
+
+  // Um "foi para o carrinho" pendente não faz sentido dentro do carrinho.
   useEffect(() => toast.clear(), []);
 
-  const total = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0,
-  );
+  const remove = (productId: number) => {
+    const removed = removeItem(productId);
+    if (!removed) return;
 
-  const handleCheckout = () => {
-    Alert.alert(
-      'Pedido Realizado!',
-      `Compra de ${formatMoney(total)} confirmada com sucesso.`,
-      [{ text: 'OK', onPress: clearCart }],
-    );
+    toast.show({
+      message: `${removed.item.product.title} removido.`,
+      action: { label: 'Desfazer', onPress: () => restoreItem(removed) },
+    });
   };
 
-  const renderItem = ({ item }: { item: CartItem }) => (
-    <View style={styles.itemCard}>
-      <View style={styles.itemInfo}>
-        <Text style={styles.itemTitle} numberOfLines={1}>
-          {item.product.title}
-        </Text>
-        <Text style={styles.itemPrice}>
-          {formatMoney(item.product.price * item.quantity)}
-        </Text>
-      </View>
-
-      <View style={styles.controls}>
-        <TouchableOpacity
-          style={styles.qtyButton}
-          onPress={() => updateQuantity(item.product.id, -1)}
-        >
-          <Text style={styles.qtyText}>-</Text>
-        </TouchableOpacity>
-        <Text style={styles.qtyValue}>{item.quantity}</Text>
-        <TouchableOpacity
-          style={styles.qtyButton}
-          onPress={() => updateQuantity(item.product.id, 1)}
-        >
-          <Text style={styles.qtyText}>+</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
+  const units = count === 1 ? '1 item' : `${count} itens`;
 
   return (
-    <Screen bottom="system">
-      <FlatList
-        data={items}
-        keyExtractor={item => String(item.product.id)}
-        renderItem={renderItem}
-        contentContainerStyle={styles.list}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>Seu carrinho está vazio.</Text>
-        }
+    <View style={[styles.fill, { backgroundColor: colors.bg }]}>
+      {/* Desenhado pela tela, e não pela pilha, por causa do subtítulo. */}
+      <AppBar
+        title="Carrinho"
+        subtitle={count > 0 ? units : undefined}
+        onBack={navigation.goBack}
       />
+      <Screen bottom="system">
+        {items.length === 0 ? (
+          <ScrollView contentContainerStyle={styles.empty}>
+            <EmptyState
+              icon="cart"
+              title="Seu carrinho está vazio"
+              description="Os produtos que você adicionar aparecem aqui e ficam salvos no aparelho."
+              action={{
+                label: 'Explorar a Loja',
+                onPress: navigation.popToTop,
+              }}
+            />
+          </ScrollView>
+        ) : (
+          <>
+            <ScrollView style={styles.fill} contentContainerStyle={styles.list}>
+              {/* Só quem chega depois (o "Desfazer") anima a entrada. */}
+              <LayoutAnimationConfig skipEntering skipExiting>
+                {items.map(item => (
+                  <Animated.View
+                    key={item.product.id}
+                    entering={
+                      reduced ? undefined : FadeIn.duration(motion.base)
+                    }
+                    exiting={
+                      reduced ? undefined : FadeOut.duration(motion.fast)
+                    }
+                    layout={
+                      reduced
+                        ? undefined
+                        : LinearTransition.duration(motion.base)
+                    }
+                  >
+                    <CartLine
+                      item={item}
+                      onIncrement={() => updateQuantity(item.product.id, 1)}
+                      onDecrement={() =>
+                        item.quantity === 1
+                          ? remove(item.product.id)
+                          : updateQuantity(item.product.id, -1)
+                      }
+                      onRemove={() => remove(item.product.id)}
+                    />
+                  </Animated.View>
+                ))}
+              </LayoutAnimationConfig>
+            </ScrollView>
 
-      {items.length > 0 && (
-        <View style={styles.footer}>
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Total:</Text>
-            <Text style={styles.totalValue}>{formatMoney(total)}</Text>
-          </View>
-          <TouchableOpacity
-            style={styles.checkoutButton}
-            onPress={handleCheckout}
-          >
-            <Text style={styles.checkoutText}>Finalizar Compra</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-    </Screen>
+            <FixedFooter active={focused}>
+              <OrderSummary {...orderTotals(items)} />
+              <Button
+                size="lg"
+                label="Continuar"
+                trailing="next"
+                onPress={() => navigation.navigate('Review')}
+              />
+            </FixedFooter>
+          </>
+        )}
+      </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 16, gap: 12 },
-  itemCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    padding: 14,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  itemInfo: { flex: 1, marginRight: 12 },
-  itemTitle: { fontSize: 15, fontWeight: '600', color: '#111827' },
-  itemPrice: {
-    fontSize: 14,
-    color: '#059669',
-    fontWeight: 'bold',
-    marginTop: 4,
-  },
-  controls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  qtyButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 6,
-    backgroundColor: '#E5E7EB',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  qtyText: { fontSize: 16, fontWeight: 'bold', color: '#111827' },
-  qtyValue: { fontSize: 15, fontWeight: '600', color: '#111827' },
-  emptyText: { textAlign: 'center', color: '#6B7280', marginTop: 40 },
-  footer: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
-  },
-  totalRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 14,
-  },
-  totalLabel: { fontSize: 18, color: '#4B5563', fontWeight: '500' },
-  totalValue: { fontSize: 20, color: '#111827', fontWeight: 'bold' },
-  checkoutButton: {
-    backgroundColor: '#059669',
-    padding: 16,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  checkoutText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  fill: { flex: 1 },
+  empty: { flexGrow: 1, justifyContent: 'center' },
+  list: { padding: space[4], gap: space[3] },
 });

@@ -1,98 +1,136 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen, toast } from '@omnistore/ui';
+import {
+  Card,
+  IconButton,
+  ListItem,
+  PriceTag,
+  Rating,
+  Screen,
+  space,
+  Text,
+  useTheme,
+} from '@omnistore/ui';
 import { formatMoney } from '../../../shared/utils/money';
+import { categoryLabel } from '../catalog/categories';
+import {
+  returnPolicyLabel,
+  shippingLabel,
+  warrantyLabel,
+} from '../catalog/shippingTerms';
+import { AddToCartFooter } from '../components/AddToCartFooter';
+import { CartButton } from '../components/CartButton';
+import { ProductHero } from '../components/ProductHero';
+import { useAddToCart } from '../hooks/useAddToCart';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
-import { useCartStore } from '../store/useCartStore';
+import { savings } from '../pricing/price';
+import { priceTagProps } from '../pricing/priceTagProps';
 
 type Props = NativeStackScreenProps<LojaStackParamList, 'ProductDetail'>;
 
 export function ProductDetailScreen({ route, navigation }: Props) {
   const { product } = route.params;
-  const addItem = useCartStore(state => state.addItem);
-
-  const handleAdd = () => {
-    addItem(product);
-    toast.show({
-      message: `${product.title} foi para o carrinho.`,
-      action: {
-        label: 'Ver carrinho',
-        onPress: () => navigation.navigate('Cart'),
-      },
-    });
-  };
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const openCart = () => navigation.navigate('Cart');
+  const addToCart = useAddToCart(openCart);
+  const saved = savings(product.price, product.discountPercentage);
+  const { shippingInformation, warrantyInformation, returnPolicy } = product;
 
   return (
-    <Screen scroll bottom="system">
-      <View style={styles.container}>
-        <Image
-          source={{ uri: product.images[0] || product.thumbnail }}
-          style={styles.image}
-          resizeMode="contain"
+    <Screen bottom="system">
+      <View style={styles.body}>
+        <ScrollView>
+          <ProductHero product={product} />
+
+          <View style={styles.content}>
+            <View style={styles.heading}>
+              <Text variant="label" color="primary">
+                {product.brand ?? categoryLabel(product.category)}
+              </Text>
+              <Rating value={product.rating} count={product.reviews?.length} />
+            </View>
+            <Text variant="title2" accessibilityRole="header">
+              {product.title}
+            </Text>
+            <PriceTag {...priceTagProps(product)} size="lg" />
+            {saved > 0 && (
+              <Text variant="caption" color="success">
+                Você economiza {formatMoney(saved)}
+              </Text>
+            )}
+
+            {(shippingInformation || warrantyInformation) && (
+              <Card>
+                {shippingInformation && (
+                  <ListItem
+                    icon="truck"
+                    title={shippingLabel(shippingInformation)}
+                    subtitle="Prazo informado pela DummyJSON"
+                  />
+                )}
+                {warrantyInformation && (
+                  <ListItem
+                    icon="shield"
+                    title={warrantyLabel(warrantyInformation)}
+                    subtitle={returnPolicy && returnPolicyLabel(returnPolicy)}
+                  />
+                )}
+              </Card>
+            )}
+
+            <Text variant="label" accessibilityRole="header">
+              Descrição
+            </Text>
+            <Text color="textMuted">{product.description}</Text>
+          </View>
+        </ScrollView>
+
+        {/* Ao rolar, o texto passa por baixo da barra de status sem brigar. */}
+        <View
+          pointerEvents="none"
+          style={[
+            styles.statusBar,
+            { height: insets.top, backgroundColor: colors.muted },
+          ]}
         />
-
-        <View style={styles.content}>
-          <Text style={styles.brand}>
-            {product.brand ? `${product.brand} • ` : ''}
-            {product.category}
-          </Text>
-          <Text style={styles.title}>{product.title}</Text>
-          <Text style={styles.rating}>Avaliação: {product.rating} / 5</Text>
-          <Text style={styles.price}>{formatMoney(product.price)}</Text>
-
-          <Text style={styles.sectionTitle}>Descrição</Text>
-          <Text style={styles.description}>{product.description}</Text>
-
-          <TouchableOpacity style={styles.button} onPress={handleAdd}>
-            <Text style={styles.buttonText}>Adicionar ao Carrinho</Text>
-          </TouchableOpacity>
+        <View
+          pointerEvents="box-none"
+          style={[styles.actions, { top: insets.top + space[1] }]}
+        >
+          <IconButton
+            icon="back"
+            variant="floating"
+            accessibilityLabel="Voltar"
+            onPress={navigation.goBack}
+          />
+          <CartButton variant="floating" onPress={openCart} />
         </View>
       </View>
+
+      <AddToCartFooter onAdd={source => addToCart(product, source)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, backgroundColor: '#FFFFFF' },
-  image: { width: '100%', height: 260, backgroundColor: '#F3F4F6' },
-  content: { padding: 20 },
-  brand: {
-    fontSize: 12,
-    color: '#6B7280',
-    textTransform: 'uppercase',
-    fontWeight: '600',
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#111827',
-    marginTop: 4,
-  },
-  rating: { fontSize: 14, color: '#D97706', marginTop: 6, fontWeight: '500' },
-  price: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#059669',
-    marginVertical: 16,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginBottom: 6,
-  },
-  description: {
-    fontSize: 15,
-    color: '#4B5563',
-    lineHeight: 22,
-    marginBottom: 24,
-  },
-  button: {
-    backgroundColor: '#2563EB',
-    padding: 16,
-    borderRadius: 10,
+  body: { flex: 1 },
+  content: { padding: space[4], gap: space[3] },
+  heading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space[2],
   },
-  buttonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  statusBar: { position: 'absolute', top: 0, left: 0, right: 0 },
+  actions: {
+    position: 'absolute',
+    left: space[2],
+    right: space[2],
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
 });

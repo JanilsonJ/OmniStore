@@ -44,10 +44,11 @@ export function MainTabNavigator() {
       <Tab.Screen name="Inicio" component={HomeScreen} />
 
       <Tab.Screen name="Loja">
-        {() => (
+        {({ navigation }) => (
           <LojaModule
             onCartCountChange={setCartCount}
             onFocusModeChange={setLojaFocusMode}
+            onOpenHome={() => navigation.navigate('Inicio')}
           />
         )}
       </Tab.Screen>

@@ -27,6 +27,8 @@ export type ButtonProps = {
   size?: 'sm' | 'md' | 'lg';
   /** Ícone antes do rótulo. */
   leading?: IconName;
+  /** Ícone depois do rótulo. */
+  trailing?: IconName;
   /** Mostra o indicador sem mudar a largura e bloqueia o toque. */
   loading?: boolean;
   disabled?: boolean;
@@ -67,6 +69,7 @@ export function Button({
   tone = 'neutral',
   size = 'md',
   leading,
+  trailing,
   loading = false,
   disabled = false,
   style,
@@ -107,6 +110,7 @@ export function Button({
                 {label}
               </Text>
             </View>
+            {trailing && <Icon name={trailing} color={content} size="sm" />}
           </View>
           {loading && (
             <ActivityIndicator

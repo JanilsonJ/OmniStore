@@ -10,13 +10,20 @@ export type IconProps = {
   /** Nome do token; o valor muda com o tema. */
   color?: ColorToken;
   size?: keyof typeof iconSize;
+  /** Preenche o desenho, como a estrela de uma nota. */
+  filled?: boolean;
 };
 
 /**
  * Ícone de traço do sistema. É decorativo e fica fora do leitor de tela: quem
  * precisa de rótulo é o controle que o contém.
  */
-export function Icon({ name, color = 'text', size = 'md' }: IconProps) {
+export function Icon({
+  name,
+  color = 'text',
+  size = 'md',
+  filled = false,
+}: IconProps) {
   const { colors } = useTheme();
 
   return (
@@ -24,7 +31,7 @@ export function Icon({ name, color = 'text', size = 'md' }: IconProps) {
       width={iconSize[size]}
       height={iconSize[size]}
       viewBox={`0 0 ${ICON_GRID} ${ICON_GRID}`}
-      fill="none"
+      fill={filled ? colors[color] : 'none'}
       stroke={colors[color]}
       strokeWidth={ICON_STROKE_WIDTH}
       strokeLinecap="round"

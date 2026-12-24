@@ -31,6 +31,8 @@ export type BottomSheetProps = {
    */
   onClose: () => void;
   children: ReactNode;
+  /** Ações fixas embaixo, fora da rolagem. */
+  footer?: ReactNode;
   testID?: string;
 };
 
@@ -43,6 +45,7 @@ export function BottomSheet({
   title,
   onClose,
   children,
+  footer,
   testID,
 }: BottomSheetProps) {
   const { colors } = useTheme();
@@ -114,6 +117,7 @@ export function BottomSheet({
             </View>
           </GestureDetector>
           <ScrollView style={styles.body}>{children}</ScrollView>
+          {footer && <View style={styles.footer}>{footer}</View>}
         </Animated.View>
       </GestureHandlerRootView>
     </Modal>
@@ -141,4 +145,5 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
   title: { flex: 1 },
   body: { flexGrow: 0, flexShrink: 1 },
+  footer: { paddingTop: space[3] },
 });

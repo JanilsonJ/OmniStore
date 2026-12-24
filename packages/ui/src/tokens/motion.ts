@@ -6,6 +6,10 @@ export const motion = {
   screen: 320,
   hero: 360,
   celebrate: 600,
+  /** Intervalo entre os itens de uma cascata. */
+  stagger: 40,
+  /** Carregamento mais curto que isto não mostra skeleton. */
+  skeletonDelay: 1000,
   /** Fade que substitui os deslocamentos no movimento reduzido. */
   reducedFade: 150,
 } as const;
@@ -31,6 +35,9 @@ export const spring = {
 /** Quanto um elemento encolhe enquanto está pressionado. */
 export const pressScale = 0.96;
 export const iconPressScale = 0.82;
+
+/** Tamanho que o contador atinge ao pulsar. */
+export const badgePulseScale = 1.35;
 
 /** Deslocamento do conteúdo na troca de aba, em dp. */
 export const tabShift = 32;

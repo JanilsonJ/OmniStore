@@ -11,7 +11,11 @@ export type TextProps = Omit<NativeTextProps, 'style'> & {
   color?: ColorToken;
   style?: LayoutStyle;
   align?: 'center';
+  /** Riscado, como um preço de tabela. */
+  strikethrough?: boolean;
 };
+
+const struck = { textDecorationLine: 'line-through' } as const;
 
 /** Texto na escala tipográfica do sistema. */
 export function Text({
@@ -19,6 +23,7 @@ export function Text({
   color = 'text',
   style,
   align,
+  strikethrough = false,
   ...props
 }: TextProps) {
   const { colors } = useTheme();
@@ -29,6 +34,7 @@ export function Text({
       style={[
         typography[variant],
         { color: colors[color], textAlign: align },
+        strikethrough && struck,
         style,
       ]}
     />

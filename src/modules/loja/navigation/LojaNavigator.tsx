@@ -6,11 +6,18 @@ import { Product } from '../types/product';
 import { CatalogScreen } from '../screens/CatalogScreen';
 import { ProductDetailScreen } from '../screens/ProductDetailScreen';
 import { CartScreen } from '../screens/CartScreen';
+import { OrderConfirmedScreen } from '../screens/OrderConfirmedScreen';
+import { ReviewScreen } from '../screens/ReviewScreen';
+import { SearchScreen } from '../screens/SearchScreen';
+import { boundaryLayout } from './ScreenBoundary';
 
 export type LojaStackParamList = {
   Catalog: undefined;
+  Search: undefined;
   ProductDetail: { product: Product };
   Cart: undefined;
+  Review: undefined;
+  OrderConfirmed: undefined;
 };
 
 const Stack = createNativeStackNavigator<LojaStackParamList>();
@@ -20,16 +27,26 @@ const renderCartButton = (onPress: () => void) => () =>
 
 type Props = {
   onFocusModeChange?: (focused: boolean) => void;
+  onOpenHome?: () => void;
 };
 
-export function LojaNavigator({ onFocusModeChange }: Props) {
-  // A imagem compartilhada com o produto entra na Fase 4; até lá, só o fade.
-  const productAnimation = useStackAnimation('fade');
+export function LojaNavigator({ onFocusModeChange, onOpenHome }: Props) {
+  const fade = useStackAnimation('fade');
   const cartAnimation = useStackAnimation('slide_from_right');
+  const reviewAnimation = useStackAnimation('slide_from_bottom');
+  // O host troca de aba antes de o catálogo receber o foco de volta: sem avisar
+  // aqui, a barra piscaria escondida na próxima visita à Loja.
+  const openHome =
+    onOpenHome &&
+    (() => {
+      onFocusModeChange?.(false);
+      onOpenHome();
+    });
 
   return (
     <Stack.Navigator
       screenOptions={{ header: appBarHeader }}
+      screenLayout={boundaryLayout}
       // Só o catálogo convive com a barra de abas; o resto é tela de foco.
       screenListeners={({ route }) => ({
         focus: () => onFocusModeChange?.(route.name !== 'Catalog'),
@@ -44,18 +61,34 @@ export function LojaNavigator({ onFocusModeChange }: Props) {
         })}
       />
       <Stack.Screen
+        name="Search"
+        component={SearchScreen}
+        // O próprio campo de busca faz o papel de cabeçalho.
+        options={{ headerShown: false, animation: fade }}
+      />
+      <Stack.Screen
         name="ProductDetail"
         component={ProductDetailScreen}
-        options={{
-          title: 'Detalhes do Produto',
-          animation: productAnimation,
-        }}
+        // Com `fade`, a foto compartilhada é o único movimento; os botões ficam
+        // sobre ela, no lugar do cabeçalho.
+        options={{ headerShown: false, animation: fade }}
       />
       <Stack.Screen
         name="Cart"
         component={CartScreen}
-        options={{ title: 'Meu Carrinho', animation: cartAnimation }}
+        options={{ headerShown: false, animation: cartAnimation }}
       />
+      <Stack.Screen
+        name="Review"
+        component={ReviewScreen}
+        options={{ title: 'Revisar pedido', animation: reviewAnimation }}
+      />
+      <Stack.Screen
+        name="OrderConfirmed"
+        options={{ headerShown: false, animation: fade }}
+      >
+        {props => <OrderConfirmedScreen {...props} onOpenHome={openHome} />}
+      </Stack.Screen>
     </Stack.Navigator>
   );
 }

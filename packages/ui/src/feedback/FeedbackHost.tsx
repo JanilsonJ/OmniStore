@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarHidden, useTabBarInset } from '../chrome/tabBarChrome';
 import { space } from '../tokens/spacing';
+import { useFooterHeight } from './footerHeight';
 import { toastStore } from './toast';
 import { ToastMotion } from './ToastMotion';
 import { ToastView } from './ToastView';
@@ -17,7 +18,14 @@ export function FeedbackHost() {
   const insets = useSafeAreaInsets();
   const tabBarInset = useTabBarInset();
   const tabBarHidden = useTabBarHidden();
+  const footerHeight = useFooterHeight();
   const systemGap = insets.bottom + space[3];
+  // Com a barra à vista, o inset já passa por cima dela; sem ela, fica só a
+  // folga acima da área do sistema.
+  const barGap = tabBarHidden ? systemGap : Math.max(tabBarInset, systemGap);
+  // O rodapé declarado fica logo acima da área do sistema.
+  const bottom =
+    footerHeight > 0 ? insets.bottom + footerHeight + space[2] : barGap;
   const dismiss = () => current && toastStore.dismiss(current.id);
 
   return (
@@ -28,9 +36,7 @@ export function FeedbackHost() {
       style={[
         styles.host,
         {
-          // Com a barra à vista, o inset já passa por cima dela; sem ela, fica
-          // só a folga acima da área do sistema.
-          bottom: tabBarHidden ? systemGap : Math.max(tabBarInset, systemGap),
+          bottom,
           left: insets.left + space[4],
           right: insets.right + space[4],
         },

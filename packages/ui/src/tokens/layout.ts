@@ -26,6 +26,12 @@ export const listItemHeight = 64;
 
 export const badgeSize = 18;
 
+/** Arrasto lateral, em dp, a partir do qual soltar remove o item. */
+export const swipeRemoveDistance = 110;
+
+/** Quadro do ícone nos estados de vazio e de erro. */
+export const stateIconSize = 72;
+
 /** Medidas da barra de abas flutuante, em dp. */
 export const floatingTabBar = {
   height: 68,

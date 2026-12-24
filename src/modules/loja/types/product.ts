@@ -10,6 +10,11 @@ export interface Product {
   category: string;
   thumbnail: string;
   images: string[];
+  // Ausentes em itens salvos no carrinho por versões anteriores do app.
+  reviews?: { rating: number }[];
+  shippingInformation?: string;
+  warrantyInformation?: string;
+  returnPolicy?: string;
 }
 
 export interface ProductsResponse {
@@ -23,3 +28,5 @@ export interface CartItem {
   product: Product;
   quantity: number;
 }
+
+export type ProductSuggestion = Pick<Product, 'id' | 'title' | 'category'>;

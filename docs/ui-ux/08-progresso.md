@@ -10,7 +10,8 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 | 1. Provas de federação | Concluída em 24/12/2026; aguarda a conferência do autor |
 | 2. Fundamentos e casca | Concluída em 24/12/2026 |
 | 3. Acesso e perfil | Concluída em 24/12/2026 |
-| 4 a 7 | Não iniciadas |
+| 4. Loja | Concluída em 24/12/2026 |
+| 5 a 7 | Não iniciadas |
 
 ## Ambiente de referência
 
@@ -106,4 +107,20 @@ O autor avisou que não estaria disponível e pediu para seguir tomando as decis
 **Não verificado:** TalkBack (rótulos, anúncio dos erros, painel); tremor do erro e mola do painel; um possível clarão na abertura quando o tema escolhido difere do sistema.
 
 **Pendências conhecidas:** com o tema escuro, Início, Loja e Fidelidade ainda têm cores claras fixas até as fases 4 a 6; os ícones da barra de navegação do Android podem não acompanhar a troca de tema (conferir na Fase 7); o ícone do botão secundário fica solto quando o texto quebra com fonte 2,0.
+
+## Fase 4: Loja
+
+**Feito:** preço com desconto em uma função pura; grade paginada com `useInfiniteQuery`; busca, chips, filtros e ordenação; produto com imagem compartilhada e voo ao carrinho; carrinho com stepper, arrasto para remover (gesto escrito no remote) e "Desfazer"; revisão e confirmação; skeleton, vazio e erro. Nenhum `Alert` no fluxo. Contrato novo `onOpenHome`. A sonda `workletProbe` saiu. `@omnistore/ui` 0.5.0.
+
+**Verificado no Note10+:** catálogo, paginação, filtro, busca, compra completa, arrasto curto e longo, "Desfazer", Voltar após confirmar; o mesmo fluxo no modo federado. Em release, a imagem compartilhada sai do cartão e volta, quadro a quadro ([captura](img/fase-4/6-imagem-compartilhada.jpg)).
+
+**Desempenho medido:** em release, 5 idas e voltas ao produto deram 262 quadros, 33% fora do prazo, mediana de 22 ms e percentil 90 de 31 ms (60 Hz pede 16,7 ms). A transição não salta, mas não é lisa. A meta "sem salto" está atendida pela imagem; o custo por quadro não foi otimizado.
+
+**Decisões:** ordenar por preço é feito no app, baixando os 194 produtos, porque o servidor ordena pelo preço sem desconto; o total é arredondado por linha, como na DummyJSON; categorias traduzidas em lista fixa; tocar numa sugestão busca o título e limpa a categoria; arrasto só para a esquerda.
+
+**Revisão:** corrigidos a sugestão que podia dar resultado vazio, a grade que sumia ao filtrar e o rótulo errado durante a paginação.
+
+**Pendente:** o título que encolhe ao rolar e o crossfade da grade (documento 05); a paginação pode parar se o fim da lista for alcançado durante uma atualização.
+
+**Não verificado:** fluidez percebida do voo, do arrasto, do confete e da cascata; TalkBack; "Remover animações".
 

@@ -3,10 +3,14 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { zustandStorage } from '../../../shared/utils/storage';
 import { CartItem, Product } from '../types/product';
 
+/** O que "Desfazer" precisa para pôr o item de volta onde estava. */
+export type RemovedItem = { item: CartItem; index: number };
+
 interface CartState {
   items: CartItem[];
   addItem: (product: Product) => void;
-  removeItem: (productId: number) => void;
+  removeItem: (productId: number) => RemovedItem | undefined;
+  restoreItem: (removed: RemovedItem) => void;
   updateQuantity: (productId: number, delta: number) => void;
   clearCart: () => void;
 }
@@ -35,8 +39,29 @@ export const useCartStore = create<CartState>()(
       },
 
       removeItem: (productId) => {
+        const { items } = get();
+        const index = items.findIndex((item) => item.product.id === productId);
+        if (index < 0) return undefined;
+
+        set({ items: items.filter((_, position) => position !== index) });
+        return { item: items[index], index };
+      },
+
+      restoreItem: ({ item, index }) => {
+        const { items } = get();
+        const added = items.find(
+          (other) => other.product.id === item.product.id,
+        );
+
+        // Adicionado de novo antes do "Desfazer": soma em vez de duplicar.
         set({
-          items: get().items.filter((item) => item.product.id !== productId),
+          items: added
+            ? items.map((other) =>
+                other === added
+                  ? { ...other, quantity: other.quantity + item.quantity }
+                  : other,
+              )
+            : [...items.slice(0, index), item, ...items.slice(index)],
         });
       },
 
@@ -60,3 +85,7 @@ export const useCartStore = create<CartState>()(
     },
   ),
 );
+
+/** Unidades no carrinho, o número do contador. */
+export const selectCartCount = ({ items }: CartState) =>
+  items.reduce((count, item) => count + item.quantity, 0);

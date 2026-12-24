@@ -1,6 +1,6 @@
 import { useReducedMotion } from './reducedMotion';
 
-export type StackAnimation = 'fade' | 'slide_from_right';
+export type StackAnimation = 'fade' | 'slide_from_right' | 'slide_from_bottom';
 
 /**
  * Animação de uma tela do native-stack, respeitando o movimento reduzido. No

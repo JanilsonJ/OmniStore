@@ -1,14 +1,39 @@
 import { apiRequest } from '../../../shared/utils/api';
-import { ProductsResponse } from '../types/product';
+import {
+  CatalogFilters,
+  needsFullList,
+  productsPath,
+  refineProducts,
+} from '../catalog/catalogQuery';
+import { ProductsResponse, ProductSuggestion } from '../types/product';
+
+const SUGGESTION_COUNT = 5;
 
 export const lojaService = {
-  async getProducts(searchQuery?: string): Promise<ProductsResponse> {
-    if (searchQuery && searchQuery.trim().length > 0) {
-      return apiRequest<ProductsResponse>(
-        `/products/search?q=${encodeURIComponent(searchQuery.trim())}`,
-      );
-    }
+  async getProductsPage(
+    filters: CatalogFilters,
+    skip: number,
+  ): Promise<ProductsResponse> {
+    const response = await apiRequest<ProductsResponse>(
+      productsPath(filters, skip),
+    );
+    if (!needsFullList(filters)) return response;
 
-    return apiRequest<ProductsResponse>('/products?limit=20');
+    // Lista inteira: vira uma página só, já refinada.
+    const products = refineProducts(response.products, filters);
+    return {
+      products,
+      total: products.length,
+      skip: 0,
+      limit: products.length,
+    };
+  },
+
+  async getSuggestions(term: string): Promise<ProductSuggestion[]> {
+    const { products } = await apiRequest<{ products: ProductSuggestion[] }>(
+      `/products/search?q=${encodeURIComponent(term)}` +
+        `&limit=${SUGGESTION_COUNT}&select=title,category`,
+    );
+    return products;
   },
 };

@@ -42,7 +42,7 @@ const ENTER = FadeInDown.duration(motion.screen);
 
 type Props = BottomTabBarProps & {
   cartCount: number;
-  /** A aba atual está numa tela de foco (produto ou carrinho). */
+  /** A aba atual está numa tela de foco, como produto ou carrinho. */
   focusMode: boolean;
 };
 
