@@ -1,10 +1,8 @@
-export interface BaseModuleProps {
-  userId: number;
-  accessToken: string;
-}
-
-export interface LojaModuleProps extends BaseModuleProps {
+// Contratos entre host e domínios: só o que cada domínio realmente usa.
+export interface LojaModuleProps {
   onCartCountChange?: (count: number) => void;
 }
 
-export interface FidelidadeModuleProps extends BaseModuleProps {}
+export interface FidelidadeModuleProps {
+  userId: number;
+}

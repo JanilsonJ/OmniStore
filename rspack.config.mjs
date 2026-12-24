@@ -1,36 +1,50 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as Repack from '@callstack/repack';
+import { getRemoteUrls } from './federation/config/remotes.mjs';
+import { createShared } from './federation/config/shared.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 /**
- * Rspack configuration enhanced with Re.Pack defaults for React Native.
- *
- * Learn about Rspack configuration: https://rspack.rs/config/
- * Learn about Re.Pack configuration: https://re-pack.dev/docs/guides/configuration
+ * OMNISTORE_MODE define de onde vêm Loja e Fidelidade:
+ * - `local` (padrão): entram no bundle do app, sem Module Federation;
+ * - `federated`: o host as carrega em runtime a partir dos remotes.
  */
+const isFederated = process.env.OMNISTORE_MODE === 'federated';
 
-export default Repack.defineRspackConfig({
+export default Repack.defineRspackConfig(({ platform }) => ({
   context: __dirname,
   entry: './index.js',
+  output: {
+    uniqueName: 'omnistore_host',
+  },
   resolve: {
     ...Repack.getResolveOptions({ enablePackageExports: true }),
+    alias: {
+      'host-domains$': path.resolve(
+        __dirname,
+        `src/host/domains/${isFederated ? 'federated' : 'local'}.tsx`,
+      ),
+    },
   },
   module: {
     rules: [
-      {
-        test: /\.[cm]?[jt]sx?$/,
-        type: 'javascript/auto',
-        use: {
-          loader: '@callstack/repack/babel-swc-loader',
-          parallel: true,
-          options: {},
-        },
-      },
+      ...Repack.getJsTransformRules(),
       ...Repack.getAssetTransformRules(),
     ],
   },
-  plugins: [new Repack.RepackPlugin()],
-});
+  plugins: [
+    new Repack.RepackPlugin(),
+    isFederated &&
+      new Repack.plugins.ModuleFederationPluginV2({
+        name: 'omnistore_host',
+        remotes: getRemoteUrls(platform),
+        shared: createShared({ eager: true }),
+        // Em desenvolvimento, o `dts` injeta um plugin que abre um WebSocket
+        // antes de o React Native criar esse global, e o app quebra ao abrir.
+        dts: false,
+      }),
+  ],
+}));

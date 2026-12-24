@@ -1,4 +1,5 @@
 import React from 'react';
+import { StatusBar } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './src/shared/utils/queryClient';
@@ -23,6 +24,7 @@ function RootRouter() {
 export default function App() {
   return (
     <SafeAreaProvider>
+      <StatusBar barStyle="dark-content" />
       <QueryClientProvider client={queryClient}>
         <RootRouter />
       </QueryClientProvider>
