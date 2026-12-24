@@ -40,6 +40,14 @@ Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupo
 - `src/modules/fidelidade`: extrato, cupons e navegação de Fidelidade.
 - `src/shared`: infraestrutura e tipos usados por mais de um domínio; evite transformá-lo em depósito de regras de negócio.
 
+## Plano de UI/UX (aprovado, não implementado)
+
+- Antes de mexer em tela, componente, tema, navegação ou animação, leia [docs/ui-ux/README.md](docs/ui-ux/README.md).
+- Em 24/12/2026 foram aprovadas a direção visual (cores, componentes, telas) e o plano de barra flutuante e movimento. Nada foi implementado; não descreva como existente.
+- As decisões marcadas como em aberto nesse índice (estilo da barra, Reanimated, pacote compartilhado, entre outras) precisam de confirmação antes da mudança que depende delas.
+- Os componentes devem ser próprios, sem biblioteca de UI pronta. Cores, medidas e durações vêm dos tokens.
+- Reanimated, Worklets, Gesture Handler e `react-native-svg` são propostas: não estão instalados. A primeira implementação é a prova descrita na Fase 1 do roteiro.
+
 ## Bibliotecas de estudo
 
 - Use **TanStack Query** (`@tanstack/react-query`) para fluxos que acessam dados remotos, mantendo consultas perto dos respectivos domínios.

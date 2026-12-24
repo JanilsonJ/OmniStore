@@ -59,6 +59,12 @@ As fases 0 a 3 e 5 foram concluídas no Android. As próximas etapas são:
 2. Servir os remotes como arquivos estáticos e testar o modo federado em release.
 3. Validar no iOS.
 
+## Plano de UI/UX e design system (ainda não implementado)
+
+O redesenho do app está planejado e documentado em [docs/ui-ux/](docs/ui-ux/README.md): diagnóstico do app atual, design system próprio (`omni-ui`), mockups, barra de abas flutuante, transições e roteiro. A direção visual foi aprovada em 24/12/2026; há decisões em aberto e **nada disso existe no código ainda**.
+
+![Telas propostas da Loja](docs/ui-ux/img/telas-loja.png)
+
 ## Conceitos de estado no projeto
 
 - **TanStack Query:** fonte de verdade para dados remotos obtidos da DummyJSON; as query keys e hooks ficam junto ao domínio que consulta os dados.
