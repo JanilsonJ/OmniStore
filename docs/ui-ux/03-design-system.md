@@ -1,6 +1,6 @@
 # Design system (omni-ui)
 
-> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
+> **Status:** plano aprovado e implementado em 24/12/2026. Onde o código divergiu, e o que ficou pendente, está no [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 ![Componentes](img/componentes.png)
 
@@ -173,7 +173,7 @@ As camadas 1 a 3 formam o omni-ui (compartilhado); as camadas 4 e 5 ficam em cad
 | `style` | LayoutStyle | Só margem, flex e largura: o tipo não aceita cor nem fonte |
 | `testID · accessibilityLabel` | string | Rótulo obrigatório quando não há texto visível |
 
-### Assinaturas propostas (ainda não compiladas)
+### Assinaturas do plano (as do código podem diferir)
 
 ```ts
 // Button.tsx

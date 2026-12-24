@@ -180,3 +180,28 @@ O autor avisou que não estaria disponível e pediu para seguir tomando as decis
 
 **Não verificado:** TalkBack, fluidez percebida, "Remover animações", 360 dp de largura, a outra rotação da paisagem, iOS e release federado.
 
+## O que falta validar
+
+Nada daqui foi verificado. Os itens que dependem de uma pessoa vêm com o roteiro.
+
+**Com o aparelho na mão**
+
+1. Fluidez: tocar num produto e voltar; adicionar pelo "+" e ver o voo; arrastar um item do carrinho até remover; confirmar um pedido (check e confete); resgatar um cupom (selo e contagem do saldo); trocar de aba nos dois estilos de barra.
+2. TalkBack: entrar na conta; percorrer Início, produto, carrinho e revisão conferindo a ordem de leitura; abrir e fechar o painel de filtros e o de resgate e ver onde o foco volta; provocar um aviso e conferir o anúncio.
+3. "Remover animações" nas opções de acessibilidade do Android, e "Desligadas" no Perfil: nada deve deslizar.
+4. Paisagem girando para o outro lado, com o trilho e o recorte da câmera.
+
+**Sem validação em nenhum ambiente**
+
+- iOS.
+- Release federado e remotes servidos como arquivos estáticos.
+- Telas de 360 dp de largura, tablet e dobrável.
+- Remote publicado antes destas mudanças rodando no host novo.
+- Versões incompatíveis de dependências compartilhadas além do caso da Fase 1.
+
+**Limitações conhecidas**
+
+- Os itens do carrinho são compartilhados entre contas.
+- Um cupom resgatado pode ser usado várias vezes.
+- Pedidos feitos no app não geram pontos.
+- `npm audit` aponta 4 vulnerabilidades (2 altas) no analisador de CSS do `react-native-svg`, que o app não importa.

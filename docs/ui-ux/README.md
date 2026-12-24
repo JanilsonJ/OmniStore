@@ -5,11 +5,11 @@
 | Item | Situação |
 | --- | --- |
 | Direção visual: cores, componentes e telas | **Aprovada** |
-| Barra de abas flutuante, transições e microinterações | **Aprovada como plano** |
+| Barra de abas flutuante, transições e microinterações | **Aprovada e implementada** |
 | Decisões listadas abaixo | **Definidas** |
-| Implementação no código | **Fases 0 e 1 concluídas**; 2 a 7 não iniciadas |
+| Implementação no código | **Fases 0 a 7 feitas**; há itens [sem validação](08-progresso.md#o-que-falta-validar) |
 
-O objetivo principal do projeto continua sendo estudar Module Federation. Este plano entra como o próximo eixo, e a parte que toca a federação (pacote compartilhado e animação vinda de remotes) é provada antes do resto.
+O objetivo principal do projeto continua sendo estudar Module Federation. Os documentos 01 a 07 registram o plano; o que existe de fato está no [progresso](08-progresso.md).
 
 ## Documentos
 
@@ -30,7 +30,7 @@ O canvas original, com o protótipo animado, está em um [artifact privado no cl
 
 ## Decisões
 
-Definidas pelo autor do projeto em 24/12/2026. Definido não é implementado.
+Definidas pelo autor do projeto em 24/12/2026.
 
 | Decisão | Escolha |
 | --- | --- |
@@ -49,12 +49,7 @@ Definidas pelo autor do projeto em 24/12/2026. Definido não é implementado.
 
 O padrão é a barra deslizante e fixa, e a opção de desativar animação vale para o app inteiro, não só para a barra. Detalhes no [roteiro](07-roteiro.md#decisões).
 
-## Por onde começar
-
-1. **Fase 0:** capturar o app atual no aparelho e confirmar os dois itens "prováveis" do diagnóstico.
-2. **Fase 1:** provar, no Re.Pack 5.5.1, que (a) um toast chamado por um remote aparece no host via `@omnistore/ui` compartilhado e (b) um worklet escrito dentro da Loja roda. O resultado pode mudar as fases seguintes.
-
-## O que foi e o que não foi verificado
+## Ponto de partida
 
 Verificado em 24/12/2026, no commit `a4430b8`, antes de qualquer implementação (o que veio depois está no [progresso](08-progresso.md)):
 

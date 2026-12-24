@@ -1,6 +1,6 @@
 # Roteiro, riscos e decisões
 
-> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
+> **Status:** plano aprovado e implementado em 24/12/2026. Onde o código divergiu, e o que ficou pendente, está no [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 Cada fase termina com o app rodando nos modos local e federado, e com tsc, lint e testes passando. Os tamanhos são relativos (P, M, G), não prazos.
 

@@ -18,8 +18,10 @@ O app usa a API pública DummyJSON e dados locais para simular fluxos. Não é u
 - **Bundler:** Re.Pack 5 com Rspack está configurado.
 - **Module Federation:** Loja e Fidelidade são remotes MF2, cada um com o próprio build, carregados pelo host em runtime. Validado em um aparelho Android em modo de desenvolvimento; iOS e distribuição em produção não foram testados.
 - **Host:** autenticação, composição do app e navegação principal em `src/host`.
-- **Loja:** catálogo e busca DummyJSON, detalhe do produto, carrinho local e navegação em `src/modules/loja`.
-- **Fidelidade:** histórico consultado na DummyJSON, cupons e resgates locais em `src/modules/fidelidade`.
+- **Início:** composto pelo host com um bloco de cada remote (`HomeShelf` e `PointsSummary`), que carregam e falham separadamente.
+- **Loja:** catálogo paginado, busca, filtros, produto, carrinho com cupom, revisão e confirmação simulada, em `src/modules/loja`.
+- **Fidelidade:** saldo, extrato consultado na DummyJSON, cupons e resgates locais por conta, em `src/modules/fidelidade`.
+- **Interface:** design system próprio em `packages/ui` (`@omnistore/ui`), compartilhado entre host e remotes, com tema claro e escuro, Reanimated e Gesture Handler.
 - **Estado remoto:** TanStack Query está instalado e usado nos fluxos remotos.
 - **Estado de cliente:** Zustand está instalado e usado para sessão, carrinho e estado local de fidelidade.
 
@@ -53,17 +55,26 @@ O planejamento detalhado, com fases, decisões abertas, critérios de conclusão
 
 As versões das dependências e as regras para escolher documentação/snippets compatíveis estão registradas nesse plano. Em conversas futuras, confira primeiro as versões efetivamente instaladas e use documentação da mesma major; exemplos de outra major devem ser identificados e validados antes de qualquer mudança.
 
-As fases 0 a 3 e 5 foram concluídas no Android. As próximas etapas são:
+Do plano de Federation, as fases 0 a 3 e 5 foram concluídas no Android. As próximas etapas são:
 
 1. Testar versões incompatíveis de dependências compartilhadas e exports ausentes no aparelho.
 2. Servir os remotes como arquivos estáticos e testar o modo federado em release.
 3. Validar no iOS.
 
-## Plano de UI/UX e design system (em implementação)
+## UI/UX e design system
 
-O redesenho do app está planejado e documentado em [docs/ui-ux/](docs/ui-ux/README.md): diagnóstico do app atual, design system próprio (`omni-ui`), mockups, barra de abas flutuante, transições e roteiro. A direção visual e as decisões principais foram definidas em 24/12/2026. **No código existe só o que as provas de federação exigiram**: o pacote `@omnistore/ui` (tokens, `Text`, `Button`, `Icon` e toast), compartilhado entre host e remotes, e Reanimated, Gesture Handler e SVG. As telas continuam as antigas; a imagem abaixo é o desenho proposto, não o app. Veja o [progresso](docs/ui-ux/08-progresso.md).
+O redesenho está implementado (fases 0 a 7 do [roteiro](docs/ui-ux/07-roteiro.md)). O que foi feito, verificado e o que continua sem validação está no [progresso](docs/ui-ux/08-progresso.md). As capturas abaixo são do app em um Note10+.
 
-![Telas propostas da Loja](docs/ui-ux/img/telas-loja.png)
+| Início | Loja fora do ar | Fonte 2,0 |
+|---|---|---|
+| ![Início com um bloco de cada remote](docs/ui-ux/img/fase-6/1-inicio.jpg) | ![Só o bloco da Loja indisponível](docs/ui-ux/img/fase-6/2-loja-fora.jpg) | ![Fidelidade com fonte 2,0](docs/ui-ux/img/fase-7/1-fonte-2.jpg) |
+
+O que o redesenho ensinou sobre Federation:
+
+- Um estado global de interface (toast, barra de abas) só funciona entre builds se o pacote que o guarda estiver em `shared` como singleton.
+- Worklets de um remote só rodam se a transformação de código for a mesma no host e em todos os remotes.
+- Num remote recém-carregado, uma navegação disparada em efeito de montagem precisa ser adiada, ou o navegador a desfaz.
+- Uma mudança de layout no pacote compartilhado pode quebrar um remote antigo: publique host e remotes juntos.
 
 ## Conceitos de estado no projeto
 

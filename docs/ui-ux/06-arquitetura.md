@@ -1,6 +1,6 @@
 # Arquitetura do design system e das animações na federação
 
-> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
+> **Status:** plano aprovado e implementado em 24/12/2026. Onde o código divergiu, e o que ficou pendente, está no [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 É a parte mais arriscada do plano e a que mais ensina sobre Module Federation. Por isso ela é provada primeiro, com um botão e um toast, antes de existir o resto.
 
@@ -119,7 +119,7 @@ plugins: [
 ## Contratos: o que o host passa a combinar com os remotes
 
 ```ts
-// src/shared/types/modules.ts (proposta)
+// src/shared/types/modules.ts (esboço do plano; o contrato real está no arquivo)
 type StoreRequest =
   | { screen: 'catalog'; category?: string }
   | { screen: 'product'; productId: number }

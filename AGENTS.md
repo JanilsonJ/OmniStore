@@ -9,7 +9,7 @@ Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupo
 - Re.Pack 5 com Rspack está configurado como bundler em `rspack.config.mjs`.
 - O código está organizado por domínios em um único repositório: `src/host`, `src/modules/loja` e `src/modules/fidelidade`.
 - O host importa os domínios de `host-domains`, um alias que aponta para `src/host/domains/local.tsx` (padrão) ou `federated.tsx` (`OMNISTORE_MODE=federated`).
-- **Module Federation 2 está implementado para desenvolvimento no Android**, com `ModuleFederationPluginV2` e três remotes: `omnistore_loja`, `omnistore_fidelidade` e `omnistore_demo_remote`. iOS, release federado e distribuição não foram validados; não os descreva como prontos.
+- **Module Federation 2 está implementado para desenvolvimento no Android**, com `ModuleFederationPluginV2` e três remotes: `omnistore_loja`, `omnistore_fidelidade` e `omnistore_demo_remote`. Loja e Fidelidade expõem `./Module` e, para o Início, `./HomeShelf` e `./PointsSummary`; os contratos estão em `src/shared/types`. iOS, release federado e distribuição não foram validados; não os descreva como prontos.
 - Remotes, portas e dependências compartilhadas ficam em `federation/config`. Carregue remotes com `loadRemoteModule`, não com `import('remote/Module')`; o motivo está no plano de estudo.
 - A separação da Loja e da Fidelidade em remotes é uma meta de estudo autorizada, não uma ideia a ser evitada por falta de necessidade comercial.
 - Detalhes da arquitetura futura que ainda não foram decididos devem ser apresentados como opções ou decisões pendentes, nunca como fatos já estabelecidos.
@@ -40,14 +40,16 @@ Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupo
 - `src/modules/fidelidade`: extrato, cupons e navegação de Fidelidade.
 - `src/shared`: infraestrutura e tipos usados por mais de um domínio; evite transformá-lo em depósito de regras de negócio.
 
-## Plano de UI/UX (aprovado; fases 0 e 1 implementadas)
+## UI/UX (implementado; fases 0 a 7)
 
-- Antes de mexer em tela, componente, tema, navegação ou animação, leia [docs/ui-ux/README.md](docs/ui-ux/README.md).
-- Em 24/12/2026 foram aprovadas a direção visual (cores, componentes, telas) e o plano de barra flutuante e movimento. Só as fases 0 e 1 do roteiro foram implementadas; o resto não existe no código. Leia [docs/ui-ux/08-progresso.md](docs/ui-ux/08-progresso.md) antes de continuar.
-- As decisões estão registradas nesse índice: pacote local compartilhado, Reanimated, `react-native-svg` e, nas configurações, estilo da barra, comportamento ao rolar e desativação de animações. Cores em `docs/ui-ux/tokens/cores.json` e fonte Manrope. Padrão da barra: deslizante e fixa; desativar animação vale para o app inteiro.
-- Os componentes devem ser próprios, sem biblioteca de UI pronta. Cores, medidas e durações vêm dos tokens.
-- Reanimated 4.9.0, Worklets 0.15.0, Gesture Handler 3.5.2 e `react-native-svg` 15.16.2 estão instalados em versão exata. Os worklets são gerados pelo `babel.config.js` e a transformação precisa ser a mesma no host e em todos os remotes (`federation/config/rules.mjs`).
-- O `@omnistore/ui` fica em `packages/ui`, instalado por `file:` e declarado em `shared`. Ao mudar a API dele, suba a versão: o host usa a própria cópia mesmo quando o remote pede outra, e só avisa no console.
+- Antes de mexer em tela, componente, tema, navegação ou animação, leia [docs/ui-ux/README.md](docs/ui-ux/README.md) e [docs/ui-ux/08-progresso.md](docs/ui-ux/08-progresso.md). Os documentos 01 a 07 são o plano; onde o código divergiu, vale o que o progresso registra.
+- Os componentes são próprios, sem biblioteca de UI pronta. Cores, medidas e durações vêm dos tokens de `packages/ui`. Textos de acessibilidade, fonte grande, movimento reduzido e os dois temas fazem parte do componente.
+- Reanimated 4.9.0, Worklets 0.15.0, Gesture Handler 3.5.2 e `react-native-svg` 15.16.2 estão em versão exata. Os worklets são gerados pelo `babel.config.js` e a transformação precisa ser a mesma no host e em todos os remotes (`federation/config/rules.mjs`).
+- O `@omnistore/ui` fica em `packages/ui`, instalado por `file:` e declarado em `shared`. Ao mudar a API ou o layout dele, suba a versão e publique host e remotes juntos: o host usa a própria cópia mesmo quando o remote pede outra, e só avisa no console.
+- O host não conhece telas dos remotes e um remote não importa o outro. O que atravessa a fronteira (cupom, atalho do Início) é dado simples, validado em runtime por quem recebe e consumido uma vez.
+- Num remote recém-carregado, adie (`setTimeout`) a navegação disparada em efeito de montagem.
+- Mudar `exposes` exige reiniciar os servidores de desenvolvimento.
+- Pendências conhecidas: fluidez da transição de produto (29 ms por quadro em release, sem causa isolada), TalkBack e release federado sem validação.
 
 ## Bibliotecas de estudo
 
