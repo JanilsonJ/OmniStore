@@ -2,6 +2,7 @@ import React from 'react';
 import { StatusBar } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { FeedbackHost } from '@omnistore/ui';
 import { queryClient } from './src/shared/utils/queryClient';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from './src/host/store/useAuthStore';
@@ -28,6 +29,8 @@ export default function App() {
       <QueryClientProvider client={queryClient}>
         <RootRouter />
       </QueryClientProvider>
+      {/* Depois da navegação, para o toast ficar por cima dela. */}
+      <FeedbackHost />
     </SafeAreaProvider>
   );
 }

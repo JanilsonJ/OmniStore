@@ -8,8 +8,13 @@ import { readFileSync } from 'node:fs';
  *
  * Zustand entra para evitar cópias do pacote. Isso não compartilha stores: cada
  * store continua pertencendo ao domínio que a cria.
+ *
+ * '@omnistore/ui' guarda estado no módulo (a fila de toasts): sem o `shared`,
+ * cada build leva a sua cópia e o toast chamado por um remote não aparece no
+ * host. A chave é exata; um import por subcaminho viraria cópia.
  */
 const SHARED_PACKAGES = [
+  '@omnistore/ui',
   'react',
   'react-native',
   '@react-navigation/native',
@@ -21,6 +26,12 @@ const SHARED_PACKAGES = [
   'react-native-screens',
   'zustand',
 ];
+
+/**
+ * Pacotes instalados por "file:". Sem `requiredVersion`, o Rspack usaria o texto
+ * "file:..." do package.json, que não é um intervalo semver.
+ */
+const LOCAL_PACKAGES = new Set(['@omnistore/ui']);
 
 /**
  * O Rspack procura a versão no package.json mais próximo do arquivo resolvido. O
@@ -42,9 +53,12 @@ function getInstalledVersion(name) {
  */
 export function createShared({ eager }) {
   return Object.fromEntries(
-    SHARED_PACKAGES.map((name) => [
-      name,
-      { singleton: true, eager, version: getInstalledVersion(name) },
-    ]),
+    SHARED_PACKAGES.map((name) => {
+      const version = getInstalledVersion(name);
+      const config = { singleton: true, eager, version };
+      // Cada build exige a versão com que foi compilado, ou uma compatível.
+      if (LOCAL_PACKAGES.has(name)) config.requiredVersion = `^${version}`;
+      return [name, config];
+    }),
   );
 }

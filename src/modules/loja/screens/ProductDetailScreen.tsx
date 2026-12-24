@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { toast } from '@omnistore/ui';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
 import { useCartStore } from '../store/useCartStore';
 
@@ -20,10 +20,13 @@ export function ProductDetailScreen({ route, navigation }: Props) {
 
   const handleAdd = () => {
     addItem(product);
-    Alert.alert('Adicionado', `${product.title} foi para o carrinho.`, [
-      { text: 'Continuar comprando' },
-      { text: 'Ver carrinho', onPress: () => navigation.navigate('Cart') },
-    ]);
+    toast.show({
+      message: `${product.title} foi para o carrinho.`,
+      action: {
+        label: 'Ver carrinho',
+        onPress: () => navigation.navigate('Cart'),
+      },
+    });
   };
 
   return (

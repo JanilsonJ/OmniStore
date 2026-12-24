@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@module-federation/runtime": "2.9.7",
+    "@omnistore/ui": "file:packages/ui",
     "@react-navigation/bottom-tabs": "^7.22.1",
     "@react-navigation/native": "^7.5.3",
     "@react-navigation/native-stack": "^7.21.2",
