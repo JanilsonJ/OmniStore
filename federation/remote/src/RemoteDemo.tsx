@@ -1,17 +1,16 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { space, Text } from '@omnistore/ui';
 
 export default function RemoteDemo() {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>
-        Componente vindo do remote MF2
-      </Text>
+      {/* Pelo pacote compartilhado, o texto acompanha o tema do host. */}
+      <Text variant="title3">Componente vindo do remote MF2</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: 24 },
-  title: { fontSize: 20, fontWeight: '600' },
+  container: { paddingVertical: space[4] },
 });

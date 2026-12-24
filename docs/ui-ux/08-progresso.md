@@ -9,7 +9,8 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 | 0. Linha de base | Concluída em 24/12/2026 |
 | 1. Provas de federação | Concluída em 24/12/2026; aguarda a conferência do autor |
 | 2. Fundamentos e casca | Concluída em 24/12/2026 |
-| 3 a 7 | Não iniciadas |
+| 3. Acesso e perfil | Concluída em 24/12/2026 |
+| 4 a 7 | Não iniciadas |
 
 ## Ambiente de referência
 
@@ -93,4 +94,16 @@ O autor avisou que não estaria disponível e pediu para seguir tomando as decis
 **Revisão:** a Manrope não era registrada no `MainApplication` (o relatório do implementador dizia o contrário); o inset mudava em telas de foco e podia deslocar a lista; faltava voltar ao topo ao tocar na aba ativa; o toast cobria o rodapé do carrinho. Os quatro foram corrigidos.
 
 **Não verificado:** fluidez da pílula, das transições e do encolher; TalkBack na barra; "Remover animações"; Android 7 a 8.1, que só distingue dois pesos de fonte; telas largas.
+
+## Fase 3: acesso e perfil
+
+**Feito:** `TextField`, `FormScreen`, `BottomSheet`, `Card`, `ListItem` e `Button` com tom de perigo e ícone; Login, Cadastro e Perfil redesenhados; tema Sistema, Claro ou Escuro persistido. `@omnistore/ui` 0.4.0.
+
+**Verificado no Note10+ (modo local):** validação inline e foco no primeiro campo inválido; "Próximo" e "Concluir" do teclado; erro de senha errada; conta de demonstração; Login em paisagem e com fonte 2,0, rolando até o fim; troca de tema com o app aberto e mantida após reabrir; painel de saída fechando no Voltar e no arrasto. Capturas em [`img/fase-3/`](img/fase-3/).
+
+**Decisões:** validação só no envio; "Sobrenome" opcional; usuário sem espaços; o painel arrasta só pelo cabeçalho; o botão do Cadastro rola com o conteúdo, diferente do mockup, para caber em paisagem e fonte 2,0; o teclado fecha no envio.
+
+**Não verificado:** TalkBack (rótulos, anúncio dos erros, painel); tremor do erro e mola do painel; um possível clarão na abertura quando o tema escolhido difere do sistema.
+
+**Pendências conhecidas:** com o tema escuro, Início, Loja e Fidelidade ainda têm cores claras fixas até as fases 4 a 6; os ícones da barra de navegação do Android podem não acompanhar a troca de tema (conferir na Fase 7); o ícone do botão secundário fica solto quando o texto quebra com fonte 2,0.
 

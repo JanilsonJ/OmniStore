@@ -1,5 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Icon } from '../primitives/Icon';
+import type { IconName } from '../primitives/iconDrawings';
 import { Text } from '../primitives/Text';
 import { useTheme } from '../theme/useTheme';
 import type { ColorToken, Colors } from '../tokens/colors';
@@ -17,7 +19,14 @@ export type ButtonProps = {
   label: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+  /**
+   * Significado da ação. `danger` tem uma só aparência (fundo suave) e ignora
+   * o `variant`.
+   */
+  tone?: 'neutral' | 'danger';
   size?: 'sm' | 'md' | 'lg';
+  /** Ícone antes do rótulo. */
+  leading?: IconName;
   /** Mostra o indicador sem mudar a largura e bloqueia o toque. */
   loading?: boolean;
   disabled?: boolean;
@@ -29,19 +38,22 @@ export type ButtonProps = {
 
 type Variant = NonNullable<ButtonProps['variant']>;
 
-const PALETTE: Record<
-  Variant,
-  { background?: ColorToken; border?: ColorToken; content: ColorToken }
-> = {
+type Palette = {
+  background?: ColorToken;
+  border?: ColorToken;
+  content: ColorToken;
+};
+
+const DANGER: Palette = { background: 'dangerSoft', content: 'danger' };
+
+const PALETTE: Record<Variant, Palette> = {
   primary: { background: 'primary', content: 'onPrimary' },
   secondary: { background: 'primarySoft', content: 'onPrimarySoft' },
   outline: { border: 'borderStrong', content: 'text' },
   ghost: { content: 'primary' },
 };
 
-function surfaceColors(variant: Variant, colors: Colors) {
-  const { background, border } = PALETTE[variant];
-
+function surfaceColors({ background, border }: Palette, colors: Colors) {
   return {
     backgroundColor: background ? colors[background] : 'transparent',
     borderColor: border ? colors[border] : 'transparent',
@@ -52,7 +64,9 @@ export function Button({
   label,
   onPress,
   variant = 'primary',
+  tone = 'neutral',
   size = 'md',
+  leading,
   loading = false,
   disabled = false,
   style,
@@ -60,7 +74,8 @@ export function Button({
   accessibilityLabel = label,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const { content } = PALETTE[variant];
+  const palette = tone === 'danger' ? DANGER : PALETTE[variant];
+  const { content } = palette;
   const blocked = disabled || loading;
 
   return (
@@ -79,16 +94,19 @@ export function Button({
           style={[
             styles.surface,
             styles[size],
-            surfaceColors(variant, colors),
+            surfaceColors(palette, colors),
             pressed && styles.pressed,
             disabled && styles.disabled,
           ]}
         >
           {/* Invisível em vez de removido: é ele que segura a largura. */}
-          <View style={loading && styles.hidden}>
-            <Text variant="label" color={content}>
-              {label}
-            </Text>
+          <View style={[styles.content, loading && styles.hidden]}>
+            {leading && <Icon name={leading} color={content} size="sm" />}
+            <View style={styles.label}>
+              <Text variant="label" color={content} align="center">
+                {label}
+              </Text>
+            </View>
           </View>
           {loading && (
             <ActivityIndicator
@@ -115,6 +133,9 @@ const styles = StyleSheet.create({
   sm: { minHeight: controlHeight.sm, paddingHorizontal: space[3] },
   md: { minHeight: controlHeight.md, paddingHorizontal: space[4] },
   lg: { minHeight: controlHeight.lg, paddingHorizontal: space[6] },
+  content: { flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  // Rótulo comprido com fonte grande quebra a linha em vez de sair do botão.
+  label: { flexShrink: 1 },
   pressed: { opacity: stateOpacity.pressed },
   disabled: { opacity: stateOpacity.disabled },
   hidden: { opacity: 0 },

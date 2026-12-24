@@ -1,6 +1,7 @@
 import React from 'react';
-import { Text, TouchableOpacity } from 'react-native';
+import { Text } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
+import { Button } from '@omnistore/ui';
 import { createRemoteComponent } from '../src/host/federation/createRemoteComponent';
 
 const Loaded = ({ name }: { name: string }) => <Text>{`Olá, ${name}`}</Text>;
@@ -38,7 +39,7 @@ test('isola a falha do remote e recupera ao tentar novamente', async () => {
 
   const retry = () =>
     ReactTestRenderer.act(async () => {
-      tree.root.findByType(TouchableOpacity).props.onPress();
+      tree.root.findByType(Button).props.onPress();
     });
 
   // Segunda tentativa: o remote responde, mas sem o export esperado.

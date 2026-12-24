@@ -19,5 +19,8 @@ export const typography = {
 
 export type TextVariant = keyof typeof typography;
 
+/** Acima desta escala de fonte, o que fica lado a lado passa para uma coluna. */
+export const LARGE_FONT_SCALE = 1.5;
+
 /** Teto do tamanho de fonte só em abas e badges, que têm espaço fixo. */
 export const COMPACT_FONT_SCALE_LIMIT = 1.2;

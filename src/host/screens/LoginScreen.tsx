@@ -1,172 +1,131 @@
-import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React from 'react';
+import { Keyboard, StyleSheet, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen } from '@omnistore/ui';
-import { AuthStackParamList } from '../navigation/AuthNavigator';
+import { Button, FormScreen, space, Text, TextField } from '@omnistore/ui';
+import { BrandMark } from '../components/BrandMark';
+import { Notice } from '../components/Notice';
+import { authErrorMessage } from '../forms/authMessages';
+import { validateLogin } from '../forms/authValidation';
+import { useFormFields } from '../forms/useFormFields';
 import { useLoginMutation } from '../hooks/useAuthMutations';
+import { AuthStackParamList } from '../navigation/AuthNavigator';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 export function LoginScreen({ navigation }: Props) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-
   const { mutate: signIn, isPending, error, reset } = useLoginMutation();
+  const form = useFormFields({
+    fields: ['username', 'password'],
+    validate: validateLogin,
+    // A recusa do servidor deixa de valer quando algo muda.
+    onEdit: () => {
+      if (error) reset();
+    },
+  });
 
-  const handleLogin = () => {
-    if (!username.trim() || !password.trim()) return;
-    signIn({ username: username.trim(), password });
-  };
-
-  const fillTestCredentials = () => {
-    reset();
-    setUsername('emilys');
-    setPassword('emilyspass');
+  const submit = () => {
+    // O "concluir" do teclado não passa pelo botão, que já fica bloqueado.
+    if (isPending) return;
+    form.submit(({ username, password }) => {
+      // Sem o teclado, o aviso de erro do servidor não fica escondido atrás dele.
+      Keyboard.dismiss();
+      signIn({ username: username.trim(), password });
+    });
   };
 
   return (
-    <Screen safeTop scroll>
-      <View style={styles.container}>
-        <Text style={styles.title}>OmniStore</Text>
-        <Text style={styles.subtitle}>Entre na sua conta para continuar</Text>
+    <FormScreen>
+      <View style={styles.intro}>
+        <BrandMark />
+        <Text variant="title1" accessibilityRole="header">
+          Que bom ter você aqui
+        </Text>
+        <Text color="textMuted">
+          Entre para comprar e acompanhar seus pontos.
+        </Text>
+      </View>
 
-        {error && <Text style={styles.errorText}>{error.message}</Text>}
-
-        <TextInput
-          style={styles.input}
-          placeholder="Usuário (ex: emilys)"
+      <View style={styles.fields}>
+        <TextField
+          {...form.bind('username')}
+          label="Usuário"
           autoCapitalize="none"
-          value={username}
-          onChangeText={text => {
-            if (error) reset();
-            setUsername(text);
-          }}
+          autoCorrect={false}
+          autoComplete="username"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.focus('password')}
+          testID="login-username"
         />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Senha"
-          secureTextEntry
-          value={password}
-          onChangeText={text => {
-            if (error) reset();
-            setPassword(text);
-          }}
+        <TextField
+          {...form.bind('password')}
+          label="Senha"
+          secure
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="current-password"
+          returnKeyType="done"
+          onSubmitEditing={submit}
+          testID="login-password"
         />
+      </View>
 
-        <TouchableOpacity
-          style={[styles.button, isPending && styles.buttonDisabled]}
-          onPress={handleLogin}
+      <Notice
+        tone="danger"
+        message={error ? authErrorMessage(error) : undefined}
+      />
+
+      <View style={styles.actions}>
+        <Button
+          label="Entrar"
+          size="lg"
+          loading={isPending}
+          onPress={submit}
+          testID="login-submit"
+        />
+        <Button
+          label="Usar conta de demonstração"
+          variant="secondary"
+          leading="spark"
           disabled={isPending}
-        >
-          {isPending ? (
-            <ActivityIndicator color="#FFF" />
-          ) : (
-            <Text style={styles.buttonText}>Entrar</Text>
-          )}
-        </TouchableOpacity>
+          onPress={() =>
+            form.fill({ username: 'emilys', password: 'emilyspass' })
+          }
+        />
+      </View>
 
-        <TouchableOpacity
-          style={styles.secondaryButton}
-          onPress={fillTestCredentials}
-        >
-          <Text style={styles.secondaryButtonText}>
-            Preencher usuário de teste (DummyJSON)
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.linkContainer}
+      <View style={styles.footer}>
+        <Text color="textMuted">Ainda não tem conta?</Text>
+        <Button
+          label="Criar conta"
+          variant="ghost"
+          size="sm"
           onPress={() => {
             reset();
             navigation.navigate('Register');
           }}
-        >
-          <Text style={styles.linkText}>Não tem conta? Cadastre-se</Text>
-        </TouchableOpacity>
+        />
       </View>
-    </Screen>
+    </FormScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
+  intro: {
+    alignItems: 'flex-start',
+    gap: space[2],
+    marginTop: space[6],
+    marginBottom: space[6],
+  },
+  fields: { gap: space[4] },
+  actions: { marginTop: space[5], gap: space[3] },
+  footer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#6B7280',
-    textAlign: 'center',
-    marginBottom: 32,
-  },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 8,
-    padding: 14,
-    fontSize: 16,
-    marginBottom: 16,
-    color: '#111827',
-  },
-  button: {
-    backgroundColor: '#2563EB',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.7,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  secondaryButton: {
-    marginTop: 12,
-    padding: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#93C5FD',
-    alignItems: 'center',
-  },
-  secondaryButtonText: {
-    color: '#2563EB',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  linkContainer: {
-    marginTop: 24,
-    alignItems: 'center',
-  },
-  linkText: {
-    color: '#4B5563',
-    fontSize: 15,
-  },
-  errorText: {
-    color: '#DC2626',
-    backgroundColor: '#FEE2E2',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
-    textAlign: 'center',
+    // Vai para a base da tela quando sobra espaço.
+    marginTop: 'auto',
+    paddingTop: space[6],
   },
 });

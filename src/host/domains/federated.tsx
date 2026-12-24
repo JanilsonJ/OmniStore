@@ -6,14 +6,15 @@ import type {
 import { createRemoteComponent } from '../federation/createRemoteComponent';
 import { loadRemoteModule } from '../federation/loadRemoteModule';
 import { FederationDemoScreen as DemoScreen } from '../screens/FederationDemoScreen';
+import { FederationDiagnostics as Diagnostics } from '../components/FederationDiagnostics';
 
 // Modo federado: cada domínio vem do próprio build, em runtime.
 export const LojaModule = createRemoteComponent<LojaModuleProps>(
   'Loja',
   async () => {
-    const remote = await loadRemoteModule<typeof import('omnistore_loja/Module')>(
-      'omnistore_loja/Module',
-    );
+    const remote = await loadRemoteModule<
+      typeof import('omnistore_loja/Module')
+    >('omnistore_loja/Module');
     return remote.LojaModule;
   },
 );
@@ -31,3 +32,7 @@ export const FidelidadeModule = createRemoteComponent<FidelidadeModuleProps>(
 export const FederationDemoScreen: ComponentType | undefined = __DEV__
   ? DemoScreen
   : undefined;
+
+export const FederationDiagnostics:
+  | ComponentType<{ onOpenDemo: () => void }>
+  | undefined = __DEV__ ? Diagnostics : undefined;

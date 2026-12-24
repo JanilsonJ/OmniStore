@@ -34,3 +34,6 @@ export const iconPressScale = 0.82;
 
 /** Deslocamento do conteúdo na troca de aba, em dp. */
 export const tabShift = 32;
+
+/** Amplitude do tremor de um campo com erro, em dp. */
+export const shakeDistance = 6;

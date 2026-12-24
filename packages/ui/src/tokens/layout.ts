@@ -18,6 +18,12 @@ export const stateOpacity = { pressed: 0.8, disabled: 0.5 } as const;
 
 export const appBarHeight = 56;
 
+/** Largura máxima de formulários e painéis em telas largas, em dp. */
+export const contentMaxWidth = 480;
+
+/** Altura mínima de uma linha de lista, em dp. */
+export const listItemHeight = 64;
+
 export const badgeSize = 18;
 
 /** Medidas da barra de abas flutuante, em dp. */

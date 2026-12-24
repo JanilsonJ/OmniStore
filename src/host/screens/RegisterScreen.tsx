@@ -1,26 +1,24 @@
-import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import React from 'react';
+import { Keyboard, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Screen } from '@omnistore/ui';
-import { AuthStackParamList } from '../navigation/AuthNavigator';
+import {
+  AppBar,
+  Button,
+  FormScreen,
+  LARGE_FONT_SCALE,
+  space,
+  TextField,
+} from '@omnistore/ui';
+import { Notice } from '../components/Notice';
+import { authErrorMessage } from '../forms/authMessages';
+import { validateRegister } from '../forms/authValidation';
+import { useFormFields } from '../forms/useFormFields';
 import { useRegisterMutation } from '../hooks/useAuthMutations';
+import { AuthStackParamList } from '../navigation/AuthNavigator';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 export function RegisterScreen({ navigation }: Props) {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-
   const {
     mutate: signUp,
     isPending,
@@ -28,180 +26,129 @@ export function RegisterScreen({ navigation }: Props) {
     isSuccess,
     reset,
   } = useRegisterMutation();
+  const form = useFormFields({
+    fields: ['firstName', 'lastName', 'username', 'email', 'password'],
+    validate: validateRegister,
+    onEdit: () => {
+      if (error || isSuccess) reset();
+    },
+  });
+  const stacked = useWindowDimensions().fontScale > LARGE_FONT_SCALE;
+  const half = stacked ? undefined : styles.half;
 
-  const handleRegister = () => {
-    if (!firstName || !username || !email || !password) return;
-    signUp({
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      username: username.trim(),
-      email: email.trim(),
-      password,
+  const submit = () => {
+    if (isPending || isSuccess) return;
+    form.submit(({ firstName, lastName, username, email, password }) => {
+      // Sem o teclado, o aviso de erro do servidor não fica escondido atrás dele.
+      Keyboard.dismiss();
+      signUp({
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        username: username.trim(),
+        email: email.trim(),
+        password,
+      });
     });
   };
 
+  const goToLogin = () => {
+    reset();
+    navigation.goBack();
+  };
+
   return (
-    <Screen safeTop scroll>
-      <View style={styles.container}>
-        <Text style={styles.title}>Criar Conta</Text>
-        <Text style={styles.subtitle}>
-          Cadastre-se no OmniStore (demonstração da API DummyJSON)
-        </Text>
-
-        {error && <Text style={styles.errorText}>{error.message}</Text>}
-        {isSuccess && (
-          <Text style={styles.successText}>
-            Cadastro demonstrativo concluído. O DummyJSON não salva novos
-            usuários; entre com a conta de teste pela tela de login.
-          </Text>
-        )}
-
-        <TextInput
-          style={styles.input}
-          placeholder="Nome"
-          value={firstName}
-          onChangeText={value => {
-            if (error || isSuccess) reset();
-            setFirstName(value);
-          }}
-        />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Sobrenome"
-          value={lastName}
-          onChangeText={value => {
-            if (error || isSuccess) reset();
-            setLastName(value);
-          }}
-        />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Nome de usuário"
+    <FormScreen header={<AppBar title="Criar conta" onBack={goToLogin} />}>
+      <View style={styles.fields}>
+        <View style={[styles.names, !stacked && styles.sideBySide]}>
+          <TextField
+            {...form.bind('firstName')}
+            label="Nome"
+            autoComplete="name-given"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => form.focus('lastName')}
+            style={half}
+          />
+          <TextField
+            {...form.bind('lastName')}
+            label="Sobrenome (opcional)"
+            autoComplete="name-family"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => form.focus('username')}
+            style={half}
+          />
+        </View>
+        <TextField
+          {...form.bind('username')}
+          label="Nome de usuário"
+          helper="Sem espaços. Você usa para entrar."
           autoCapitalize="none"
-          value={username}
-          onChangeText={value => {
-            if (error || isSuccess) reset();
-            setUsername(value);
-          }}
+          autoCorrect={false}
+          autoComplete="username-new"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.focus('email')}
         />
-
-        <TextInput
-          style={styles.input}
-          placeholder="E-mail"
+        <TextField
+          {...form.bind('email')}
+          label="E-mail"
           keyboardType="email-address"
           autoCapitalize="none"
-          value={email}
-          onChangeText={value => {
-            if (error || isSuccess) reset();
-            setEmail(value);
-          }}
+          autoCorrect={false}
+          autoComplete="email"
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={() => form.focus('password')}
         />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Senha"
-          secureTextEntry
-          value={password}
-          onChangeText={value => {
-            if (error || isSuccess) reset();
-            setPassword(value);
-          }}
+        <TextField
+          {...form.bind('password')}
+          label="Senha"
+          helper="Toque no olho para conferir antes de enviar."
+          secure
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="new-password"
+          returnKeyType="done"
+          onSubmitEditing={submit}
         />
-
-        <TouchableOpacity
-          style={[styles.button, isPending && styles.buttonDisabled]}
-          onPress={handleRegister}
-          disabled={isPending}
-        >
-          {isPending ? (
-            <ActivityIndicator color="#FFF" />
-          ) : (
-            <Text style={styles.buttonText}>Finalizar Cadastro</Text>
-          )}
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.linkContainer}
-          onPress={() => {
-            reset();
-            navigation.goBack();
-          }}
-        >
-          <Text style={styles.linkText}>Já tem uma conta? Faça login</Text>
-        </TouchableOpacity>
       </View>
-    </Screen>
+
+      <Notice
+        tone="info"
+        message="Demonstração: a DummyJSON não salva o cadastro. Para entrar, use a conta de teste."
+      />
+      <Notice
+        tone="danger"
+        message={error ? authErrorMessage(error) : undefined}
+      />
+      <Notice
+        tone="success"
+        message={
+          isSuccess
+            ? 'Cadastro demonstrativo concluído. Entre com a conta de teste.'
+            : undefined
+        }
+      />
+
+      <View style={styles.footer}>
+        <Button
+          label={isSuccess ? 'Voltar para o login' : 'Criar conta'}
+          size="lg"
+          loading={isPending}
+          onPress={isSuccess ? goToLogin : submit}
+          testID="register-submit"
+        />
+      </View>
+    </FormScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#111827',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#6B7280',
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  input: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 8,
-    padding: 14,
-    fontSize: 16,
-    marginBottom: 14,
-    color: '#111827',
-  },
-  button: {
-    backgroundColor: '#2563EB',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.7,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  linkContainer: {
-    marginTop: 20,
-    alignItems: 'center',
-  },
-  linkText: {
-    color: '#4B5563',
-    fontSize: 15,
-  },
-  errorText: {
-    color: '#DC2626',
-    backgroundColor: '#FEE2E2',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
-  successText: {
-    color: '#166534',
-    backgroundColor: '#DCFCE7',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
-    textAlign: 'center',
-  },
+  fields: { gap: space[4] },
+  names: { gap: space[3] },
+  sideBySide: { flexDirection: 'row', alignItems: 'flex-start' },
+  half: { flex: 1 },
+  // Vai para a base da tela quando sobra espaço.
+  footer: { marginTop: 'auto', paddingTop: space[6] },
 });

@@ -1,10 +1,14 @@
 import { useColorScheme } from 'react-native';
 import { Colors, darkColors, lightColors } from '../tokens/colors';
 
-export type Theme = { colors: Colors };
+export type Theme = {
+  colors: Colors;
+  /** Para o que não é cor de token, como o estilo da barra de status. */
+  isDark: boolean;
+};
 
-const light: Theme = { colors: lightColors };
-const dark: Theme = { colors: darkColors };
+const light: Theme = { colors: lightColors, isDark: false };
+const dark: Theme = { colors: darkColors, isDark: true };
 
 /**
  * Tema conforme o esquema de cores do aparelho (ou `Appearance.setColorScheme`).

@@ -10,6 +10,7 @@ export type TextProps = Omit<NativeTextProps, 'style'> & {
   /** Nome do token; o valor muda com o tema. */
   color?: ColorToken;
   style?: LayoutStyle;
+  align?: 'center';
 };
 
 /** Texto na escala tipográfica do sistema. */
@@ -17,6 +18,7 @@ export function Text({
   variant = 'body',
   color = 'text',
   style,
+  align,
   ...props
 }: TextProps) {
   const { colors } = useTheme();
@@ -24,7 +26,11 @@ export function Text({
   return (
     <NativeText
       {...props}
-      style={[typography[variant], { color: colors[color] }, style]}
+      style={[
+        typography[variant],
+        { color: colors[color], textAlign: align },
+        style,
+      ]}
     />
   );
 }

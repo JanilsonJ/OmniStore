@@ -4,5 +4,8 @@ import type { ComponentType } from 'react';
 export { LojaModule } from '../../modules/loja';
 export { FidelidadeModule } from '../../modules/fidelidade';
 
-// A demonstração só existe quando há Module Federation.
+// A demonstração e o diagnóstico só existem quando há Module Federation.
 export const FederationDemoScreen: ComponentType | undefined = undefined;
+export const FederationDiagnostics:
+  | ComponentType<{ onOpenDemo: () => void }>
+  | undefined = undefined;

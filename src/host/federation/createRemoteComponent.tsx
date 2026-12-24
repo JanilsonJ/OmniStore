@@ -1,9 +1,20 @@
 import React, { Suspense, lazy, useState } from 'react';
 import type { ComponentType } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { useTheme } from '@omnistore/ui';
 import { RemoteErrorBoundary } from './RemoteErrorBoundary';
 
 type RemoteLoader<Props> = () => Promise<ComponentType<Props> | undefined>;
+
+function RemoteLoading() {
+  const { colors } = useTheme();
+
+  return (
+    <View style={[styles.loading, { backgroundColor: colors.bg }]}>
+      <ActivityIndicator size="large" color={colors.primary} />
+    </View>
+  );
+}
 
 /**
  * Cria um componente que carrega um módulo remoto, com espera e falha isoladas:
@@ -36,13 +47,7 @@ export function createRemoteComponent<Props extends object>(
 
     return (
       <RemoteErrorBoundary key={attempt} label={label} onRetry={retry}>
-        <Suspense
-          fallback={
-            <View style={styles.loading}>
-              <ActivityIndicator size="large" color="#2563EB" />
-            </View>
-          }
-        >
+        <Suspense fallback={<RemoteLoading />}>
           <Remote {...props} />
         </Suspense>
       </RemoteErrorBoundary>

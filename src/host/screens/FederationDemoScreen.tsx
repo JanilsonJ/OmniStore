@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Screen } from '@omnistore/ui';
+import { StyleSheet, View } from 'react-native';
+import { Screen, space, Text } from '@omnistore/ui';
 import { createRemoteComponent } from '../federation/createRemoteComponent';
 import { loadRemoteModule } from '../federation/loadRemoteModule';
 
@@ -15,7 +15,7 @@ export function FederationDemoScreen() {
   return (
     <Screen>
       <View style={styles.container}>
-        <Text style={styles.description}>
+        <Text>
           Esta tela está no host. O próximo componente vem do build remoto.
         </Text>
         <RemoteDemo />
@@ -25,6 +25,10 @@ export function FederationDemoScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24 },
-  description: { marginBottom: 16 },
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: space[6],
+    gap: space[4],
+  },
 });

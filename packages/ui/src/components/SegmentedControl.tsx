@@ -58,7 +58,13 @@ export function SegmentedControl<Value extends string>({
                 onPress={() => onChange(option.value)}
                 style={styles.segment}
               >
-                <Text variant="label" color={checked ? 'text' : 'textMuted'}>
+                <Text
+                  variant="label"
+                  color={checked ? 'text' : 'textMuted'}
+                  // Três opções com fonte 2,0 não quebram no meio da palavra.
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
                   {option.label}
                 </Text>
               </Pressable>
