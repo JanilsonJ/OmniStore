@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -7,7 +7,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Screen, useTabBarInset } from '@omnistore/ui';
+import { formatMoney } from '../../../shared/utils/money';
 import { FidelidadeStackParamList } from '../navigation/FidelidadeNavigator';
 import { useUserPointsQuery } from '../hooks/useLoyaltyQuery';
 import { useLoyaltyStore } from '../store/useLoyaltyStore';
@@ -18,7 +21,11 @@ type Props = NativeStackScreenProps<FidelidadeStackParamList, 'Statement'>;
 export function PointsStatementScreen({ route, navigation }: Props) {
   const { userId } = route.params;
   const { data, isLoading, isError, refetch } = useUserPointsQuery(userId);
-  const spentPoints = useLoyaltyStore((state) => state.spentPoints);
+  const list = useRef<FlatList<UserCartHistory>>(null);
+  // Tocar na aba ativa volta ao topo.
+  useScrollToTop(list);
+  const spentPoints = useLoyaltyStore(state => state.spentPoints);
+  const tabBarInset = useTabBarInset();
 
   const availablePoints = Math.max(0, (data?.earnedPoints || 0) - spentPoints);
 
@@ -29,7 +36,7 @@ export function PointsStatementScreen({ route, navigation }: Props) {
         <View>
           <Text style={styles.orderTitle}>Pedido #{item.id}</Text>
           <Text style={styles.orderSub}>
-            {item.totalQuantity} itens • R$ {item.discountedTotal.toFixed(2)}
+            {item.totalQuantity} itens • {formatMoney(item.discountedTotal)}
           </Text>
         </View>
         <Text style={styles.pointsEarned}>+{points} pts</Text>
@@ -54,44 +61,51 @@ export function PointsStatementScreen({ route, navigation }: Props) {
     );
   }
 
-  return (
-    <View style={styles.container}>
+  // O saldo rola junto com o histórico: fixo, em paisagem ele empurraria a
+  // lista inteira para trás da barra de abas.
+  const header = (
+    <>
       <View style={styles.balanceCard}>
         <Text style={styles.balanceLabel}>Saldo Disponível</Text>
         <Text style={styles.balanceValue}>{availablePoints} pts</Text>
         <Text style={styles.balanceHint}>
-          Total acumulado: {data?.earnedPoints || 0} pts • Resgatados: {spentPoints} pts
+          Total acumulado: {data?.earnedPoints || 0} pts • Resgatados:{' '}
+          {spentPoints} pts
         </Text>
 
         <TouchableOpacity
           style={styles.couponsButton}
-          onPress={() =>
-            navigation.navigate('Coupons', { availablePoints })
-          }
+          onPress={() => navigation.navigate('Coupons', { availablePoints })}
         >
           <Text style={styles.couponsButtonText}>Trocar Pontos por Cupons</Text>
         </TouchableOpacity>
       </View>
 
       <Text style={styles.sectionTitle}>Histórico de Pontuação</Text>
+    </>
+  );
 
+  return (
+    <Screen bottom="none">
       <FlatList
+        ref={list}
         data={data?.carts || []}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={item => String(item.id)}
         renderItem={renderHistoryItem}
-        contentContainerStyle={styles.list}
+        ListHeaderComponent={header}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarInset }]}
         ListEmptyComponent={
           <Text style={styles.emptyText}>
             Nenhuma compra registrada para gerar pontos.
           </Text>
         }
       />
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA', padding: 16 },
+  content: { padding: 16 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   balanceCard: {
     backgroundColor: '#FFFBEB',
@@ -125,7 +139,6 @@ const styles = StyleSheet.create({
     color: '#111827',
     marginBottom: 10,
   },
-  list: { gap: 10 },
   historyCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -135,6 +148,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#E5E7EB',
+    marginBottom: 10,
   },
   orderTitle: { fontSize: 15, fontWeight: '600', color: '#111827' },
   orderSub: { fontSize: 13, color: '#6B7280', marginTop: 2 },

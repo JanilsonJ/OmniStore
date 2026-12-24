@@ -6,7 +6,31 @@ export const motion = {
   screen: 320,
   hero: 360,
   celebrate: 600,
+  /** Fade que substitui os deslocamentos no movimento reduzido. */
+  reducedFade: 150,
+} as const;
+
+/**
+ * Pontos de controle das curvas cúbicas. São números, e não funções, porque
+ * servem tanto ao `Animated` do React Native quanto ao Reanimated.
+ */
+export const easing = {
+  standard: [0.2, 0, 0, 1],
+  exit: [0.3, 0, 0.8, 0.15],
+  enter: [0.05, 0.7, 0.1, 1],
+} as const;
+
+// `mass: 1` é explícito porque o padrão do Reanimated 4 é 4, o que mudaria
+// completamente o comportamento destes valores.
+export const spring = {
+  snappy: { mass: 1, stiffness: 420, damping: 34 },
+  gentle: { mass: 1, stiffness: 220, damping: 28 },
+  bouncy: { mass: 1, stiffness: 380, damping: 18 },
 } as const;
 
 /** Quanto um elemento encolhe enquanto está pressionado. */
 export const pressScale = 0.96;
+export const iconPressScale = 0.82;
+
+/** Deslocamento do conteúdo na troca de aba, em dp. */
+export const tabShift = 32;

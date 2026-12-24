@@ -4,8 +4,11 @@ import { runWorkletProbe } from './dev/workletProbe';
 import { LojaNavigator } from './navigation/LojaNavigator';
 import { useCartStore } from './store/useCartStore';
 
-export function LojaModule({ onCartCountChange }: LojaModuleProps) {
-  const totalCount = useCartStore((state) =>
+export function LojaModule({
+  onCartCountChange,
+  onFocusModeChange,
+}: LojaModuleProps) {
+  const totalCount = useCartStore(state =>
     state.items.reduce((acc, item) => acc + item.quantity, 0),
   );
 
@@ -15,5 +18,8 @@ export function LojaModule({ onCartCountChange }: LojaModuleProps) {
 
   useEffect(runWorkletProbe, []);
 
-  return <LojaNavigator />;
+  // Cobre a queda do módulo numa tela de foco: o erro desmonta esta árvore.
+  useEffect(() => () => onFocusModeChange?.(false), [onFocusModeChange]);
+
+  return <LojaNavigator onFocusModeChange={onFocusModeChange} />;
 }

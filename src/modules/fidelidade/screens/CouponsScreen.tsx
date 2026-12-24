@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Screen, useTabBarInset } from '@omnistore/ui';
 import { FidelidadeStackParamList } from '../navigation/FidelidadeNavigator';
 import { useCouponsQuery } from '../hooks/useLoyaltyQuery';
 import { useLoyaltyStore } from '../store/useLoyaltyStore';
@@ -19,6 +20,7 @@ export function CouponsScreen({ route, navigation }: Props) {
   const { availablePoints } = route.params;
   const { data: coupons = [] } = useCouponsQuery();
   const { redeemedCoupons, redeemCoupon } = useLoyaltyStore();
+  const tabBarInset = useTabBarInset();
 
   const handleRedeem = (coupon: Coupon) => {
     if (availablePoints < coupon.pointsCost) {
@@ -38,7 +40,7 @@ export function CouponsScreen({ route, navigation }: Props) {
   };
 
   const renderCoupon = ({ item }: { item: Coupon }) => {
-    const isRedeemed = redeemedCoupons.some((c) => c.id === item.id);
+    const isRedeemed = redeemedCoupons.some(c => c.id === item.id);
 
     return (
       <View style={styles.card}>
@@ -52,7 +54,9 @@ export function CouponsScreen({ route, navigation }: Props) {
           style={[
             styles.button,
             isRedeemed && styles.buttonRedeemed,
-            !isRedeemed && availablePoints < item.pointsCost && styles.buttonDisabled,
+            !isRedeemed &&
+              availablePoints < item.pointsCost &&
+              styles.buttonDisabled,
           ]}
           disabled={isRedeemed}
           onPress={() => handleRedeem(item)}
@@ -66,20 +70,24 @@ export function CouponsScreen({ route, navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.headerInfo}>Seu saldo atual: {availablePoints} pts</Text>
-      <FlatList
-        data={coupons}
-        keyExtractor={(item) => item.id}
-        renderItem={renderCoupon}
-        contentContainerStyle={styles.list}
-      />
-    </View>
+    <Screen bottom="none">
+      <View style={styles.container}>
+        <Text style={styles.headerInfo}>
+          Seu saldo atual: {availablePoints} pts
+        </Text>
+        <FlatList
+          data={coupons}
+          keyExtractor={item => item.id}
+          renderItem={renderCoupon}
+          contentContainerStyle={[styles.list, { paddingBottom: tabBarInset }]}
+        />
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA', padding: 16 },
+  container: { flex: 1, paddingHorizontal: 16, paddingTop: 16 },
   headerInfo: {
     fontSize: 15,
     fontWeight: '600',

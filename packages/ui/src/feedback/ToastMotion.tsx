@@ -1,19 +1,38 @@
 import React, { ReactNode } from 'react';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
+  FadeIn,
   FadeInDown,
+  FadeOut,
   FadeOutDown,
+  ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { motion } from '../tokens/motion';
+import { useReducedMotion } from '../motion/reducedMotion';
+import { easing, motion } from '../tokens/motion';
 import { space } from '../tokens/spacing';
 
 // Abaixo da folga o toque ainda é um toque, e o botão da ação funciona.
 const DRAG_SLOP = space[2];
 const DISMISS_DISTANCE = space[6];
+
+const ENTER = FadeInDown.duration(motion.screen).easing(
+  Easing.bezier(...easing.standard),
+);
+const EXIT = FadeOutDown.duration(motion.fast).easing(
+  Easing.bezier(...easing.exit),
+);
+// `Never` porque, no padrão, o Reanimated pularia o próprio fade reduzido.
+const REDUCED_ENTER = FadeIn.duration(motion.reducedFade).reduceMotion(
+  ReduceMotion.Never,
+);
+const REDUCED_EXIT = FadeOut.duration(motion.reducedFade).reduceMotion(
+  ReduceMotion.Never,
+);
 
 type Props = {
   children: ReactNode;
@@ -25,6 +44,7 @@ type Props = {
 /** Entrada, saída e arrasto para baixo do toast. */
 export function ToastMotion({ children, onDismiss, onDragChange }: Props) {
   const offset = useSharedValue(0);
+  const reduced = useReducedMotion();
 
   // Os callbacks viram worklets e rodam na thread de UI.
   const pan = usePanGesture({
@@ -42,7 +62,7 @@ export function ToastMotion({ children, onDismiss, onDragChange }: Props) {
         scheduleOnRN(onDismiss);
         return;
       }
-      offset.set(withTiming(0, { duration: motion.fast }));
+      offset.set(reduced ? 0 : withTiming(0, { duration: motion.fast }));
     },
   });
 
@@ -53,8 +73,8 @@ export function ToastMotion({ children, onDismiss, onDragChange }: Props) {
   return (
     // Duas views: a animação de entrada e o arrasto mexem no mesmo transform.
     <Animated.View
-      entering={FadeInDown.duration(motion.screen)}
-      exiting={FadeOutDown.duration(motion.fast)}
+      entering={reduced ? REDUCED_ENTER : ENTER}
+      exiting={reduced ? REDUCED_EXIT : EXIT}
     >
       <GestureDetector gesture={pan}>
         <Animated.View style={dragStyle}>{children}</Animated.View>

@@ -8,7 +8,8 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 | --- | --- |
 | 0. Linha de base | Concluída em 24/12/2026 |
 | 1. Provas de federação | Concluída em 24/12/2026; aguarda a conferência do autor |
-| 2 a 7 | Não iniciadas |
+| 2. Fundamentos e casca | Concluída em 24/12/2026 |
+| 3 a 7 | Não iniciadas |
 
 ## Ambiente de referência
 
@@ -73,3 +74,23 @@ O experimento de versão usou um build temporário da Loja, desfeito depois.
 - O toast ainda não usa as curvas de [movimento](05-movimento.md), e a posição dele assume a altura da barra atual.
 - `announceForAccessibility` consta como obsoleto no Android 16; conferir na Fase 7.
 - O `@omnistore/ui` está em 0.2.0. Em versões 0.x, `^` trava a minor: remote e host precisam subir juntos.
+
+## Fase 2: fundamentos e casca
+
+O autor avisou que não estaria disponível e pediu para seguir tomando as decisões recomendadas; as fases 2 a 7 seguem assim.
+
+**Feito:** Manrope como asset nativo; tokens de tipo, curvas e molas; os 36 ícones; `Screen`, `AppBar`, `SegmentedControl`; barra flutuante do host (deslizante ou expansível, fixa ou encolhendo); quatro abas com Perfil; preferências persistidas; transições de aba e pilha; `formatMoney`. `@omnistore/ui` 0.3.0.
+
+**Verificado no Note10+:** pílula nas 4 abas; as 4 combinações da barra; preferência mantida após reabrir; barra escondida em produto, carrinho e com teclado; toast; fonte 2,0; paisagem; modo federado, demonstração MF2 pelo Perfil e Loja fora do ar com o resto funcionando. Capturas em [`img/fase-2/`](img/fase-2/).
+
+**Decisões:**
+
+- O app fica forçado em tema claro até a Fase 3, que traz a escolha de tema.
+- Contrato novo `onFocusModeChange`; a Loja volta para `false` ao desmontar.
+- Carrinho no `AppBar`; "Sair" no Perfil; a demonstração MF2 deixou de ser uma quinta aba.
+- Abrir o carrinho remove o toast pendente, para não cobrir o botão de finalizar.
+
+**Revisão:** a Manrope não era registrada no `MainApplication` (o relatório do implementador dizia o contrário); o inset mudava em telas de foco e podia deslocar a lista; faltava voltar ao topo ao tocar na aba ativa; o toast cobria o rodapé do carrinho. Os quatro foram corrigidos.
+
+**Não verificado:** fluidez da pílula, das transições e do encolher; TalkBack na barra; "Remover animações"; Android 7 a 8.1, que só distingue dois pesos de fonte; telas largas.
+

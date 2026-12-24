@@ -5,7 +5,8 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { motion, pressScale } from '@omnistore/ui';
+import { motion, pressScale, useReducedMotion } from '@omnistore/ui';
+import { formatMoney } from '../../../shared/utils/money';
 import { Product } from '../types/product';
 
 type Props = {
@@ -16,13 +17,16 @@ type Props = {
 /** Cartão do catálogo, que encolhe enquanto está pressionado. */
 export function ProductCard({ product, onPress }: Props) {
   const scale = useSharedValue(1);
+  const reduced = useReducedMotion();
   // Worklet escrito dentro do remote: é o que o estudo quer ver rodando.
   const scaleStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.get() }],
   }));
 
-  const animateTo = (value: number) =>
+  const animateTo = (value: number) => {
+    if (reduced) return;
     scale.set(withTiming(value, { duration: motion.press }));
+  };
 
   return (
     <Pressable
@@ -39,7 +43,7 @@ export function ProductCard({ product, onPress }: Props) {
           <Text style={styles.productTitle} numberOfLines={2}>
             {product.title}
           </Text>
-          <Text style={styles.price}>R$ {product.price.toFixed(2)}</Text>
+          <Text style={styles.price}>{formatMoney(product.price)}</Text>
         </View>
       </Animated.View>
     </Pressable>

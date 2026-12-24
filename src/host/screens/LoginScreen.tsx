@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Screen } from '@omnistore/ui';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
 import { useLoginMutation } from '../hooks/useAuthMutations';
 
@@ -31,74 +32,75 @@ export function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>OmniStore</Text>
-      <Text style={styles.subtitle}>Entre na sua conta para continuar</Text>
+    <Screen safeTop scroll>
+      <View style={styles.container}>
+        <Text style={styles.title}>OmniStore</Text>
+        <Text style={styles.subtitle}>Entre na sua conta para continuar</Text>
 
-      {error && <Text style={styles.errorText}>{error.message}</Text>}
+        {error && <Text style={styles.errorText}>{error.message}</Text>}
 
-      <TextInput
-        style={styles.input}
-        placeholder="Usuário (ex: emilys)"
-        autoCapitalize="none"
-        value={username}
-        onChangeText={(text) => {
-          if (error) reset();
-          setUsername(text);
-        }}
-      />
+        <TextInput
+          style={styles.input}
+          placeholder="Usuário (ex: emilys)"
+          autoCapitalize="none"
+          value={username}
+          onChangeText={text => {
+            if (error) reset();
+            setUsername(text);
+          }}
+        />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Senha"
-        secureTextEntry
-        value={password}
-        onChangeText={(text) => {
-          if (error) reset();
-          setPassword(text);
-        }}
-      />
+        <TextInput
+          style={styles.input}
+          placeholder="Senha"
+          secureTextEntry
+          value={password}
+          onChangeText={text => {
+            if (error) reset();
+            setPassword(text);
+          }}
+        />
 
-      <TouchableOpacity
-        style={[styles.button, isPending && styles.buttonDisabled]}
-        onPress={handleLogin}
-        disabled={isPending}
-      >
-        {isPending ? (
-          <ActivityIndicator color="#FFF" />
-        ) : (
-          <Text style={styles.buttonText}>Entrar</Text>
-        )}
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.button, isPending && styles.buttonDisabled]}
+          onPress={handleLogin}
+          disabled={isPending}
+        >
+          {isPending ? (
+            <ActivityIndicator color="#FFF" />
+          ) : (
+            <Text style={styles.buttonText}>Entrar</Text>
+          )}
+        </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.secondaryButton}
-        onPress={fillTestCredentials}
-      >
-        <Text style={styles.secondaryButtonText}>
-          Preencher usuário de teste (DummyJSON)
-        </Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.secondaryButton}
+          onPress={fillTestCredentials}
+        >
+          <Text style={styles.secondaryButtonText}>
+            Preencher usuário de teste (DummyJSON)
+          </Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.linkContainer}
-        onPress={() => {
-          reset();
-          navigation.navigate('Register');
-        }}
-      >
-        <Text style={styles.linkText}>Não tem conta? Cadastre-se</Text>
-      </TouchableOpacity>
-    </View>
+        <TouchableOpacity
+          style={styles.linkContainer}
+          onPress={() => {
+            reset();
+            navigation.navigate('Register');
+          }}
+        >
+          <Text style={styles.linkText}>Não tem conta? Cadastre-se</Text>
+        </TouchableOpacity>
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#F8F9FA',
   },
   title: {
     fontSize: 32,

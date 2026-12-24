@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Screen } from '@omnistore/ui';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
 import { useRegisterMutation } from '../hooks/useAuthMutations';
 
@@ -20,7 +21,13 @@ export function RegisterScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const { mutate: signUp, isPending, error, isSuccess, reset } = useRegisterMutation();
+  const {
+    mutate: signUp,
+    isPending,
+    error,
+    isSuccess,
+    reset,
+  } = useRegisterMutation();
 
   const handleRegister = () => {
     if (!firstName || !username || !email || !password) return;
@@ -34,96 +41,98 @@ export function RegisterScreen({ navigation }: Props) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Criar Conta</Text>
-      <Text style={styles.subtitle}>
-        Cadastre-se no OmniStore (demonstração da API DummyJSON)
-      </Text>
-
-      {error && <Text style={styles.errorText}>{error.message}</Text>}
-      {isSuccess && (
-        <Text style={styles.successText}>
-          Cadastro demonstrativo concluído. O DummyJSON não salva novos usuários;
-          entre com a conta de teste pela tela de login.
+    <Screen safeTop scroll>
+      <View style={styles.container}>
+        <Text style={styles.title}>Criar Conta</Text>
+        <Text style={styles.subtitle}>
+          Cadastre-se no OmniStore (demonstração da API DummyJSON)
         </Text>
-      )}
 
-      <TextInput
-        style={styles.input}
-        placeholder="Nome"
-        value={firstName}
-        onChangeText={(value) => {
-          if (error || isSuccess) reset();
-          setFirstName(value);
-        }}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Sobrenome"
-        value={lastName}
-        onChangeText={(value) => {
-          if (error || isSuccess) reset();
-          setLastName(value);
-        }}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Nome de usuário"
-        autoCapitalize="none"
-        value={username}
-        onChangeText={(value) => {
-          if (error || isSuccess) reset();
-          setUsername(value);
-        }}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="E-mail"
-        keyboardType="email-address"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={(value) => {
-          if (error || isSuccess) reset();
-          setEmail(value);
-        }}
-      />
-
-      <TextInput
-        style={styles.input}
-        placeholder="Senha"
-        secureTextEntry
-        value={password}
-        onChangeText={(value) => {
-          if (error || isSuccess) reset();
-          setPassword(value);
-        }}
-      />
-
-      <TouchableOpacity
-        style={[styles.button, isPending && styles.buttonDisabled]}
-        onPress={handleRegister}
-        disabled={isPending}
-      >
-        {isPending ? (
-          <ActivityIndicator color="#FFF" />
-        ) : (
-          <Text style={styles.buttonText}>Finalizar Cadastro</Text>
+        {error && <Text style={styles.errorText}>{error.message}</Text>}
+        {isSuccess && (
+          <Text style={styles.successText}>
+            Cadastro demonstrativo concluído. O DummyJSON não salva novos
+            usuários; entre com a conta de teste pela tela de login.
+          </Text>
         )}
-      </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.linkContainer}
-        onPress={() => {
-          reset();
-          navigation.goBack();
-        }}
-      >
-        <Text style={styles.linkText}>Já tem uma conta? Faça login</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        <TextInput
+          style={styles.input}
+          placeholder="Nome"
+          value={firstName}
+          onChangeText={value => {
+            if (error || isSuccess) reset();
+            setFirstName(value);
+          }}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Sobrenome"
+          value={lastName}
+          onChangeText={value => {
+            if (error || isSuccess) reset();
+            setLastName(value);
+          }}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Nome de usuário"
+          autoCapitalize="none"
+          value={username}
+          onChangeText={value => {
+            if (error || isSuccess) reset();
+            setUsername(value);
+          }}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="E-mail"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          value={email}
+          onChangeText={value => {
+            if (error || isSuccess) reset();
+            setEmail(value);
+          }}
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Senha"
+          secureTextEntry
+          value={password}
+          onChangeText={value => {
+            if (error || isSuccess) reset();
+            setPassword(value);
+          }}
+        />
+
+        <TouchableOpacity
+          style={[styles.button, isPending && styles.buttonDisabled]}
+          onPress={handleRegister}
+          disabled={isPending}
+        >
+          {isPending ? (
+            <ActivityIndicator color="#FFF" />
+          ) : (
+            <Text style={styles.buttonText}>Finalizar Cadastro</Text>
+          )}
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.linkContainer}
+          onPress={() => {
+            reset();
+            navigation.goBack();
+          }}
+        >
+          <Text style={styles.linkText}>Já tem uma conta? Faça login</Text>
+        </TouchableOpacity>
+      </View>
+    </Screen>
   );
 }
 
@@ -132,7 +141,6 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#F8F9FA',
   },
   title: {
     fontSize: 28,

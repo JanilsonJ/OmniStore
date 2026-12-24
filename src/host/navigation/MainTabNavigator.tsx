@@ -1,93 +1,62 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import {
+  BottomTabBarProps,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import { useAuthStore } from '../store/useAuthStore';
 import { HomeScreen } from '../screens/HomeScreen';
-import {
-  FederationDemoScreen,
-  FidelidadeModule,
-  LojaModule,
-} from 'host-domains';
+import { FidelidadeModule, LojaModule } from 'host-domains';
+import { ProfileNavigator } from './ProfileNavigator';
+import { FloatingTabBar } from './tabBar/FloatingTabBar';
+import type { TabName } from './tabBar/tabs';
+import { useTabTransition } from './useTabTransition';
 
-export type MainTabParamList = {
-  Inicio: undefined;
-  Loja: undefined;
-  Fidelidade: undefined;
-  FederationDemo?: undefined;
-};
+export type MainTabParamList = Record<TabName, undefined>;
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-const TAB_ICONS: Record<keyof MainTabParamList, string> = {
-  Inicio: '🏠',
-  Loja: '🛍️',
-  Fidelidade: '🎁',
-  FederationDemo: '🧪',
-};
-
-function TabIcon({ name, focused }: { name: string; focused: boolean }) {
-  return (
-    <Text style={focused ? styles.icon : [styles.icon, styles.iconInactive]}>
-      {TAB_ICONS[name as keyof MainTabParamList]}
-    </Text>
-  );
-}
-
-function renderTabIcon(name: string) {
-  return ({ focused }: { focused: boolean }) => (
-    <TabIcon name={name} focused={focused} />
-  );
-}
-
 export function MainTabNavigator() {
   const { user, accessToken } = useAuthStore();
-  const [cartBadge, setCartBadge] = useState<number>(0);
+  const [cartCount, setCartCount] = useState(0);
+  const [lojaFocusMode, setLojaFocusMode] = useState(false);
+  const transition = useTabTransition();
 
   if (!user || !accessToken) {
     return null;
   }
 
-  return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerTitleAlign: 'center',
-        tabBarActiveTintColor: '#2563EB',
-        tabBarInactiveTintColor: '#6B7280',
-        tabBarIcon: renderTabIcon(route.name),
-      })}
-    >
-      <Tab.Screen
-        name="Inicio"
-        component={HomeScreen}
-        options={{ title: 'OmniStore (Host)' }}
-      />
+  const renderTabBar = (props: BottomTabBarProps) => (
+    <FloatingTabBar
+      {...props}
+      cartCount={cartCount}
+      focusMode={
+        lojaFocusMode && props.state.routes[props.state.index].name === 'Loja'
+      }
+    />
+  );
 
-      <Tab.Screen
-        name="Loja"
-        options={{
-          title: 'Loja',
-          tabBarBadge: cartBadge > 0 ? cartBadge : undefined,
-        }}
-      >
-        {() => <LojaModule onCartCountChange={setCartBadge} />}
+  return (
+    // Sem header aqui: cada domínio desenha o seu AppBar, e não há dois títulos.
+    <Tab.Navigator
+      tabBar={renderTabBar}
+      screenOptions={{ headerShown: false, ...transition }}
+    >
+      <Tab.Screen name="Inicio" component={HomeScreen} />
+
+      <Tab.Screen name="Loja">
+        {() => (
+          <LojaModule
+            onCartCountChange={setCartCount}
+            onFocusModeChange={setLojaFocusMode}
+          />
+        )}
       </Tab.Screen>
 
-      <Tab.Screen name="Fidelidade" options={{ title: 'Fidelidade' }}>
+      <Tab.Screen name="Fidelidade">
         {() => <FidelidadeModule userId={user.id} />}
       </Tab.Screen>
 
-      {FederationDemoScreen ? (
-        <Tab.Screen
-          name="FederationDemo"
-          component={FederationDemoScreen}
-          options={{ title: 'MF2 Demo' }}
-        />
-      ) : null}
+      <Tab.Screen name="Perfil" component={ProfileNavigator} />
     </Tab.Navigator>
   );
 }
-
-const styles = StyleSheet.create({
-  icon: { fontSize: 20 },
-  iconInactive: { opacity: 0.5 },
-});

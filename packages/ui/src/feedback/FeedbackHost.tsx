@@ -1,15 +1,12 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTabBarHidden, useTabBarInset } from '../chrome/tabBarChrome';
 import { space } from '../tokens/spacing';
 import { toastStore } from './toast';
 import { ToastMotion } from './ToastMotion';
 import { ToastView } from './ToastView';
 import { useToast } from './useToast';
-
-// Altura da barra de abas atual do React Navigation, sem a área segura.
-// Será substituída por useTabBarInset na próxima fase.
-const CURRENT_TAB_BAR_HEIGHT = 49;
 
 /**
  * Onde o feedback global aparece. O app monta um só, dentro do
@@ -18,6 +15,9 @@ const CURRENT_TAB_BAR_HEIGHT = 49;
 export function FeedbackHost() {
   const { current, setHeld, closable } = useToast();
   const insets = useSafeAreaInsets();
+  const tabBarInset = useTabBarInset();
+  const tabBarHidden = useTabBarHidden();
+  const systemGap = insets.bottom + space[3];
   const dismiss = () => current && toastStore.dismiss(current.id);
 
   return (
@@ -28,7 +28,9 @@ export function FeedbackHost() {
       style={[
         styles.host,
         {
-          bottom: insets.bottom + CURRENT_TAB_BAR_HEIGHT + space[3],
+          // Com a barra à vista, o inset já passa por cima dela; sem ela, fica
+          // só a folga acima da área do sistema.
+          bottom: tabBarHidden ? systemGap : Math.max(tabBarInset, systemGap),
           left: insets.left + space[4],
           right: insets.right + space[4],
         },

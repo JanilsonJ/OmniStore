@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Alert,
   FlatList,
@@ -7,11 +7,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Screen, toast } from '@omnistore/ui';
+import { formatMoney } from '../../../shared/utils/money';
 import { useCartStore } from '../store/useCartStore';
 import { CartItem } from '../types/product';
 
 export function CartScreen() {
   const { items, updateQuantity, clearCart } = useCartStore();
+
+  // Um "foi para o carrinho" pendente cobriria o botão de finalizar.
+  useEffect(() => toast.clear(), []);
 
   const total = items.reduce(
     (sum, item) => sum + item.product.price * item.quantity,
@@ -21,7 +26,7 @@ export function CartScreen() {
   const handleCheckout = () => {
     Alert.alert(
       'Pedido Realizado!',
-      `Compra de R$ ${total.toFixed(2)} confirmada com sucesso.`,
+      `Compra de ${formatMoney(total)} confirmada com sucesso.`,
       [{ text: 'OK', onPress: clearCart }],
     );
   };
@@ -33,7 +38,7 @@ export function CartScreen() {
           {item.product.title}
         </Text>
         <Text style={styles.itemPrice}>
-          R$ {(item.product.price * item.quantity).toFixed(2)}
+          {formatMoney(item.product.price * item.quantity)}
         </Text>
       </View>
 
@@ -56,10 +61,10 @@ export function CartScreen() {
   );
 
   return (
-    <View style={styles.container}>
+    <Screen bottom="system">
       <FlatList
         data={items}
-        keyExtractor={(item) => String(item.product.id)}
+        keyExtractor={item => String(item.product.id)}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
@@ -71,19 +76,21 @@ export function CartScreen() {
         <View style={styles.footer}>
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Total:</Text>
-            <Text style={styles.totalValue}>R$ {total.toFixed(2)}</Text>
+            <Text style={styles.totalValue}>{formatMoney(total)}</Text>
           </View>
-          <TouchableOpacity style={styles.checkoutButton} onPress={handleCheckout}>
+          <TouchableOpacity
+            style={styles.checkoutButton}
+            onPress={handleCheckout}
+          >
             <Text style={styles.checkoutText}>Finalizar Compra</Text>
           </TouchableOpacity>
         </View>
       )}
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
   list: { padding: 16, gap: 12 },
   itemCard: {
     flexDirection: 'row',
@@ -97,7 +104,12 @@ const styles = StyleSheet.create({
   },
   itemInfo: { flex: 1, marginRight: 12 },
   itemTitle: { fontSize: 15, fontWeight: '600', color: '#111827' },
-  itemPrice: { fontSize: 14, color: '#059669', fontWeight: 'bold', marginTop: 4 },
+  itemPrice: {
+    fontSize: 14,
+    color: '#059669',
+    fontWeight: 'bold',
+    marginTop: 4,
+  },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   qtyButton: {
     width: 30,

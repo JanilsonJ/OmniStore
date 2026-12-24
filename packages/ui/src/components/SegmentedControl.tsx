@@ -1,0 +1,84 @@
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../primitives/Text';
+import { useTheme } from '../theme/useTheme';
+import { MIN_TOUCH_TARGET } from '../tokens/layout';
+import { radius } from '../tokens/radius';
+import { space } from '../tokens/spacing';
+import { SegmentThumb } from './SegmentThumb';
+
+export type SegmentedControlProps<Value extends string> = {
+  /** Título visível do grupo, também lido pelo leitor de tela. */
+  label: string;
+  options: ReadonlyArray<{ value: Value; label: string }>;
+  value: Value;
+  onChange: (value: Value) => void;
+};
+
+/** Escolha única entre poucas opções, lado a lado. */
+export function SegmentedControl<Value extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: SegmentedControlProps<Value>) {
+  const { colors } = useTheme();
+  const [segmentWidth, setSegmentWidth] = useState(0);
+  const selected = options.findIndex(option => option.value === value);
+
+  return (
+    <View style={styles.group}>
+      <Text variant="label" color="textMuted">
+        {label}
+      </Text>
+      <View
+        accessibilityRole="radiogroup"
+        accessibilityLabel={label}
+        style={[styles.track, { backgroundColor: colors.muted }]}
+      >
+        <View
+          style={styles.row}
+          onLayout={event =>
+            setSegmentWidth(event.nativeEvent.layout.width / options.length)
+          }
+        >
+          {/* Só existe depois de medido, para não deslizar ao abrir a tela. */}
+          {segmentWidth > 0 && (
+            <SegmentThumb index={selected} width={segmentWidth} />
+          )}
+          {options.map(option => {
+            const checked = option.value === value;
+
+            return (
+              <Pressable
+                key={option.value}
+                accessibilityRole="radio"
+                accessibilityState={{ checked }}
+                accessibilityLabel={option.label}
+                onPress={() => onChange(option.value)}
+                style={styles.segment}
+              >
+                <Text variant="label" color={checked ? 'text' : 'textMuted'}>
+                  {option.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  group: { gap: space[2] },
+  track: { padding: space[1], borderRadius: radius.lg },
+  row: { flexDirection: 'row' },
+  segment: {
+    flex: 1,
+    minHeight: MIN_TOUCH_TARGET,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: space[1],
+  },
+});

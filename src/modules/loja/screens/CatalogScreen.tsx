@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -8,12 +8,17 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { useScrollToTop } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Icon, space } from '@omnistore/ui';
+import {
+  Screen,
+  tabBarChrome,
+  useReportTabBarScroll,
+  useTabBarInset,
+} from '@omnistore/ui';
 import { ProductCard } from '../components/ProductCard';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
 import { useProductsQuery } from '../hooks/useProductsQuery';
-import { useCartStore } from '../store/useCartStore';
 import { Product } from '../types/product';
 
 type Props = NativeStackScreenProps<LojaStackParamList, 'Catalog'>;
@@ -21,30 +26,30 @@ type Props = NativeStackScreenProps<LojaStackParamList, 'Catalog'>;
 export function CatalogScreen({ navigation }: Props) {
   const [search, setSearch] = useState('');
   const { data, isLoading, isError, refetch } = useProductsQuery(search);
-  const totalItems = useCartStore((state) =>
-    state.items.reduce((acc, item) => acc + item.quantity, 0),
-  );
+  const tabBarInset = useTabBarInset();
+  const reportScroll = useReportTabBarScroll();
+  const list = useRef<FlatList<Product>>(null);
+  // Tocar na aba ativa volta ao topo.
+  useScrollToTop(list);
+
+  const changeSearch = (value: string) => {
+    // A lista é trocada e volta ao topo sem emitir rolagem.
+    tabBarChrome.expand();
+    setSearch(value);
+  };
 
   const openProduct = (product: Product) =>
     navigation.navigate('ProductDetail', { product });
 
   return (
-    <View style={styles.container}>
+    <Screen bottom="none">
       <View style={styles.topBar}>
         <TextInput
           style={styles.searchInput}
           placeholder="Buscar produtos..."
           value={search}
-          onChangeText={setSearch}
+          onChangeText={changeSearch}
         />
-        <TouchableOpacity
-          style={styles.cartButton}
-          onPress={() => navigation.navigate('Cart')}
-        >
-          {/* onHero é o único branco igual nos dois temas, e o botão é fixo. */}
-          <Icon name="cart" color="onHero" size="sm" />
-          <Text style={styles.cartButtonText}>Carrinho ({totalItems})</Text>
-        </TouchableOpacity>
       </View>
 
       {isLoading ? (
@@ -52,29 +57,38 @@ export function CatalogScreen({ navigation }: Props) {
       ) : isError ? (
         <View style={styles.center}>
           <Text style={styles.errorText}>Erro ao carregar produtos.</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => refetch()}>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => refetch()}
+          >
             <Text style={styles.retryText}>Tentar novamente</Text>
           </TouchableOpacity>
         </View>
       ) : (
         <FlatList
+          ref={list}
           data={data?.products || []}
-          keyExtractor={(item) => String(item.id)}
+          keyExtractor={item => String(item.id)}
           renderItem={({ item }) => (
             <ProductCard product={item} onPress={openProduct} />
           )}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[
+            styles.listContent,
+            { paddingBottom: tabBarInset },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          onScroll={reportScroll}
+          scrollEventThrottle={16}
           ListEmptyComponent={
             <Text style={styles.emptyText}>Nenhum produto encontrado.</Text>
           }
         />
       )}
-    </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
   topBar: {
     flexDirection: 'row',
     padding: 12,
@@ -91,16 +105,6 @@ const styles = StyleSheet.create({
     height: 44,
     color: '#111827',
   },
-  cartButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space[2],
-    backgroundColor: '#2563EB',
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-  },
-  cartButtonText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
   listContent: { padding: 12, gap: 12 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   errorText: { color: '#DC2626', marginBottom: 12 },

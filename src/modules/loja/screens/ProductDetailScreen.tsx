@@ -1,14 +1,8 @@
 import React from 'react';
-import {
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { toast } from '@omnistore/ui';
+import { Screen, toast } from '@omnistore/ui';
+import { formatMoney } from '../../../shared/utils/money';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
 import { useCartStore } from '../store/useCartStore';
 
@@ -16,7 +10,7 @@ type Props = NativeStackScreenProps<LojaStackParamList, 'ProductDetail'>;
 
 export function ProductDetailScreen({ route, navigation }: Props) {
   const { product } = route.params;
-  const addItem = useCartStore((state) => state.addItem);
+  const addItem = useCartStore(state => state.addItem);
 
   const handleAdd = () => {
     addItem(product);
@@ -30,30 +24,32 @@ export function ProductDetailScreen({ route, navigation }: Props) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Image
-        source={{ uri: product.images[0] || product.thumbnail }}
-        style={styles.image}
-        resizeMode="contain"
-      />
+    <Screen scroll bottom="system">
+      <View style={styles.container}>
+        <Image
+          source={{ uri: product.images[0] || product.thumbnail }}
+          style={styles.image}
+          resizeMode="contain"
+        />
 
-      <View style={styles.content}>
-        <Text style={styles.brand}>
-          {product.brand ? `${product.brand} • ` : ''}
-          {product.category}
-        </Text>
-        <Text style={styles.title}>{product.title}</Text>
-        <Text style={styles.rating}>Avaliação: {product.rating} / 5</Text>
-        <Text style={styles.price}>R$ {product.price.toFixed(2)}</Text>
+        <View style={styles.content}>
+          <Text style={styles.brand}>
+            {product.brand ? `${product.brand} • ` : ''}
+            {product.category}
+          </Text>
+          <Text style={styles.title}>{product.title}</Text>
+          <Text style={styles.rating}>Avaliação: {product.rating} / 5</Text>
+          <Text style={styles.price}>{formatMoney(product.price)}</Text>
 
-        <Text style={styles.sectionTitle}>Descrição</Text>
-        <Text style={styles.description}>{product.description}</Text>
+          <Text style={styles.sectionTitle}>Descrição</Text>
+          <Text style={styles.description}>{product.description}</Text>
 
-        <TouchableOpacity style={styles.button} onPress={handleAdd}>
-          <Text style={styles.buttonText}>Adicionar ao Carrinho</Text>
-        </TouchableOpacity>
+          <TouchableOpacity style={styles.button} onPress={handleAdd}>
+            <Text style={styles.buttonText}>Adicionar ao Carrinho</Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -86,7 +82,12 @@ const styles = StyleSheet.create({
     color: '#111827',
     marginBottom: 6,
   },
-  description: { fontSize: 15, color: '#4B5563', lineHeight: 22, marginBottom: 24 },
+  description: {
+    fontSize: 15,
+    color: '#4B5563',
+    lineHeight: 22,
+    marginBottom: 24,
+  },
   button: {
     backgroundColor: '#2563EB',
     padding: 16,

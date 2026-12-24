@@ -1,5 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { appBarHeader, useStackAnimation } from '@omnistore/ui';
 import { PointsStatementScreen } from '../screens/PointsStatementScreen';
 import { CouponsScreen } from '../screens/CouponsScreen';
 
@@ -15,18 +16,20 @@ interface Props {
 }
 
 export function FidelidadeNavigator({ userId }: Props) {
+  const couponsAnimation = useStackAnimation('slide_from_right');
+
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={{ header: appBarHeader }}>
       <Stack.Screen
         name="Statement"
         component={PointsStatementScreen}
         initialParams={{ userId }}
-        options={{ headerShown: false }}
+        options={{ title: 'Fidelidade' }}
       />
       <Stack.Screen
         name="Coupons"
         component={CouponsScreen}
-        options={{ title: 'Resgatar Cupons' }}
+        options={{ title: 'Resgatar Cupons', animation: couponsAnimation }}
       />
     </Stack.Navigator>
   );
