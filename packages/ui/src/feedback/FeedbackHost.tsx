@@ -1,7 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTabBarHidden, useTabBarInset } from '../chrome/tabBarChrome';
+import {
+  useRailInset,
+  useTabBarHidden,
+  useTabBarInset,
+} from '../chrome/tabBarChrome';
 import { space } from '../tokens/spacing';
 import { useFooterHeight } from './footerHeight';
 import { toastStore } from './toast';
@@ -19,6 +23,8 @@ export function FeedbackHost() {
   const tabBarInset = useTabBarInset();
   const tabBarHidden = useTabBarHidden();
   const footerHeight = useFooterHeight();
+  const railInset = useRailInset();
+  const railGap = tabBarHidden ? 0 : railInset;
   const systemGap = insets.bottom + space[3];
   // Com a barra à vista, o inset já passa por cima dela; sem ela, fica só a
   // folga acima da área do sistema.
@@ -33,11 +39,15 @@ export function FeedbackHost() {
     <View
       // Só o toast recebe toque; o resto da tela continua utilizável.
       pointerEvents="box-none"
+      // O Android 16 descontinuou o anúncio avulso: quem avisa o TalkBack é a
+      // região, que precisa existir antes de o toast entrar.
+      accessibilityLiveRegion="polite"
+      collapsable={false}
       style={[
         styles.host,
         {
           bottom,
-          left: insets.left + space[4],
+          left: insets.left + railGap + space[4],
           right: insets.right + space[4],
         },
       ]}

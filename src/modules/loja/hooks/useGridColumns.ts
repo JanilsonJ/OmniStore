@@ -1,8 +1,12 @@
 import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LARGE_FONT_SCALE, space } from '@omnistore/ui';
+import {
+  LARGE_FONT_SCALE,
+  MEDIUM_WIDTH,
+  space,
+  useRailInset,
+} from '@omnistore/ui';
 
-const MEDIUM_WIDTH = 600;
 const EXPANDED_WIDTH = 840;
 
 /** Espaço entre os cartões e nas laterais da grade. */
@@ -24,7 +28,8 @@ function columnsFor(width: number, fontScale: number): number {
 export function useGridColumns() {
   const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const available = width - insets.left - insets.right;
+  const rail = useRailInset();
+  const available = width - insets.left - insets.right - rail;
   const columns = columnsFor(available, fontScale);
   const itemWidth = Math.floor(
     (available - 2 * GRID_MARGIN - (columns - 1) * GRID_GAP) / columns,

@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTabBarInset } from '../chrome/tabBarChrome';
+import { useRailInset, useTabBarInset } from '../chrome/tabBarChrome';
 import { useTheme } from '../theme/useTheme';
 
 export type ScreenProps = {
@@ -13,8 +13,8 @@ export type ScreenProps = {
   /**
    * Espaço reservado embaixo:
    * - `tabBar`: tela que convive com a barra de abas;
-   * - `system`: tela de foco, sem a barra. Não depende do inset publicado, que
-   *   só muda depois do primeiro quadro e faria o rodapé pular;
+   * - `system`: tela de foco, sem a barra nem o trilho. Não depende do inset
+   *   publicado, que só muda depois do primeiro quadro e faria o rodapé pular;
    * - `none`: uma lista interna reserva o espaço com `useTabBarInset`.
    */
   bottom?: 'tabBar' | 'system' | 'none';
@@ -30,6 +30,7 @@ export function Screen({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const tabBarInset = useTabBarInset();
+  const railInset = useRailInset();
   const paddingBottom = {
     tabBar: Math.max(tabBarInset, insets.bottom),
     system: insets.bottom,
@@ -38,7 +39,7 @@ export function Screen({
   const frame = {
     backgroundColor: colors.bg,
     paddingTop: safeTop ? insets.top : 0,
-    paddingLeft: insets.left,
+    paddingLeft: insets.left + (bottom === 'system' ? 0 : railInset),
     paddingRight: insets.right,
   };
 

@@ -4,6 +4,7 @@ import {
   createBottomTabNavigator,
 } from '@react-navigation/bottom-tabs';
 import { useAuthStore } from '../store/useAuthStore';
+import { useTabFocusStore } from '../store/useTabFocusStore';
 import { HomeScreen } from '../screens/HomeScreen';
 import { FidelidadeModule, LojaModule } from 'host-domains';
 import { ProfileNavigator } from './ProfileNavigator';
@@ -20,7 +21,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 export function MainTabNavigator() {
   const { user, accessToken } = useAuthStore();
   const [cartCount, setCartCount] = useState(0);
-  const [lojaFocusMode, setLojaFocusMode] = useState(false);
+  const setLojaFocusMode = useTabFocusStore(state => state.setLojaFocusMode);
   const transition = useTabTransition();
   const coupons = useCouponHandoff();
   const store = useStoreHandoff();
@@ -30,13 +31,7 @@ export function MainTabNavigator() {
   }
 
   const renderTabBar = (props: BottomTabBarProps) => (
-    <FloatingTabBar
-      {...props}
-      cartCount={cartCount}
-      focusMode={
-        lojaFocusMode && props.state.routes[props.state.index].name === 'Loja'
-      }
-    />
+    <FloatingTabBar {...props} cartCount={cartCount} />
   );
 
   return (

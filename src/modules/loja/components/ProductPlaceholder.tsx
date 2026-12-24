@@ -24,7 +24,7 @@ export function ProductPlaceholder({ failed, onRetry, onBack }: Props) {
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.bg }]}>
-      <AppBar title="Produto" onBack={onBack} />
+      <AppBar title="Produto" onBack={onBack} focusMode />
       <Screen bottom="system">
         {failed ? (
           <ErrorState

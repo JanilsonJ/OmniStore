@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { space, useTheme } from '@omnistore/ui';
+import { motion, space, useDelayedFlag, useTheme } from '@omnistore/ui';
 import { useSharedProductImage } from '../hooks/useSharedProductImage';
 import type { Product } from '../types/product';
 
@@ -19,6 +19,8 @@ export function ProductHero({ product, shared }: Props) {
   const { width, height } = useWindowDimensions();
   const sharedImage = useSharedProductImage(product.id, shared);
   const [fullLoaded, setFullLoaded] = useState(false);
+  // Baixar, decodificar e trocar a foto grande durante o voo custa quadros.
+  const landed = useDelayedFlag(true, motion.hero);
   const full = product.images[0];
   // Em paisagem a largura faria a foto ocupar a tela toda.
   const size = Math.min(width * 0.75, height * 0.45);
@@ -43,7 +45,7 @@ export function ProductHero({ product, shared }: Props) {
         resizeMode="contain"
       />
       {/* Carrega a foto grande fora da vista; a troca já vem do cache. */}
-      {full && !fullLoaded && (
+      {full && !fullLoaded && landed && (
         <Image
           source={{ uri: full }}
           onLoad={() => setFullLoaded(true)}

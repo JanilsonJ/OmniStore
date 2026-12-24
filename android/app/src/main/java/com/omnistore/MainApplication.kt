@@ -23,6 +23,7 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
+    NightModeMemory.restore(this)
     // O nome é o que o omni-ui usa em `fontFamily`; o XML resolve cada peso.
     ReactFontManager.getInstance().addCustomFont(this, "Manrope", R.font.manrope)
     loadReactNative(this)

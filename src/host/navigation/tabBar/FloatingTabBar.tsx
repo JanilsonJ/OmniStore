@@ -14,7 +14,9 @@ import {
   easing,
   elevation,
   floatingTabBar,
+  MEDIUM_WIDTH,
   motion,
+  navRail,
   radius,
   space,
   spring,
@@ -24,7 +26,9 @@ import {
   useTheme,
 } from '@omnistore/ui';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
+import { useTabFocusStore } from '../../store/useTabFocusStore';
 import { BarBackdrop } from './BarBackdrop';
+import { NavRail } from './NavRail';
 import { barWidth, contentWidth } from './tabBarLayout';
 import { TabBarTrack } from './TabBarTrack';
 import type { TabName } from './tabs';
@@ -42,17 +46,17 @@ const ENTER = FadeInDown.duration(motion.screen);
 
 type Props = BottomTabBarProps & {
   cartCount: number;
-  /** A aba atual está numa tela de foco, como produto ou carrinho. */
-  focusMode: boolean;
 };
 
-/** Barra de abas flutuante. Pertence ao host; os remotes só veem o inset. */
+/**
+ * Barra de abas flutuante, embaixo ou, em telas largas, como trilho lateral.
+ * Pertence ao host; os remotes só veem os insets.
+ */
 export function FloatingTabBar({
   state,
   navigation,
   insets,
   cartCount,
-  focusMode,
 }: Props) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
@@ -62,6 +66,9 @@ export function FloatingTabBar({
   const style = usePreferencesStore(s => s.tabBarStyle);
   const scroll = usePreferencesStore(s => s.tabBarScroll);
   const names = state.routes.map(route => route.name as TabName);
+  const lojaFocusMode = useTabFocusStore(s => s.lojaFocusMode);
+  const focusMode = lojaFocusMode && names[state.index] === 'Loja';
+  const wide = window.width >= MEDIUM_WIDTH;
 
   // Só o Início e o catálogo informam rolagem; a trava aqui evita que as outras
   // abas herdem o estado deles.
@@ -75,13 +82,18 @@ export function FloatingTabBar({
     insets.bottom + floatingTabBar.bottomGap,
     floatingTabBar.minBottom,
   );
-  const hidden = focusMode || keyboardVisible;
+  // O teclado cobre a barra de baixo, mas não o trilho.
+  const hidden = focusMode || (!wide && keyboardVisible);
   const travel = bottom + floatingTabBar.height;
   // Não muda ao encolher nem ao esconder: a lista atrás de uma tela de foco
   // continua montada e perderia a posição de rolagem.
-  const inset = bottom + floatingTabBar.height + floatingTabBar.contentGap;
+  const inset = wide
+    ? insets.bottom + floatingTabBar.contentGap
+    : bottom + floatingTabBar.height + floatingTabBar.contentGap;
+  const railInset = wide ? floatingTabBar.sideMargin + navRail.width : 0;
 
   useLayoutEffect(() => tabBarChrome.setInset(inset), [inset]);
+  useLayoutEffect(() => tabBarChrome.setRailInset(railInset), [railInset]);
   useLayoutEffect(() => tabBarChrome.setHidden(hidden), [hidden]);
   useEffect(() => tabBarChrome.reset, []);
   useEffect(() => tabBarChrome.expand(), [state.index]);
@@ -123,6 +135,21 @@ export function FloatingTabBar({
       type: 'tabLongPress',
       target: state.routes[index].key,
     });
+
+  if (wide) {
+    return (
+      <NavRail
+        names={names}
+        activeIndex={state.index}
+        cartCount={cartCount}
+        hidden={hidden}
+        reduced={reduced}
+        insets={insets}
+        onPress={press}
+        onLongPress={longPress}
+      />
+    );
+  }
 
   return (
     <View style={styles.root} pointerEvents="box-none">

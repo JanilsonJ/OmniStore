@@ -17,7 +17,13 @@ export function StatementList({ carts }: { carts: UserCartHistory[] }) {
               cart.totalQuantity === 1 ? 'item' : 'itens'
             } · ${formatMoney(cart.discountedTotal)}`}
             trailing={
-              <Text variant="label" color="success">
+              <Text
+                variant="label"
+                color="success"
+                accessibilityLabel={`Mais ${formatPoints(
+                  pointsFor(cart.discountedTotal),
+                )} pontos`}
+              >
                 +{formatPoints(pointsFor(cart.discountedTotal))}
               </Text>
             }

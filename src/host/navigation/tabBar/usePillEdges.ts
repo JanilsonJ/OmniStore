@@ -4,7 +4,7 @@ import { spring } from '@omnistore/ui';
 import type { Slot } from './tabBarLayout';
 
 /**
- * Bordas da pílula. A da frente usa uma mola mais rígida que a de trás, e é
+ * Bordas da pílula, na horizontal (barra) ou na vertical (trilho). A da frente usa uma mola mais rígida que a de trás, e é
  * essa diferença que faz a pílula esticar até a aba nova.
  */
 export function usePillEdges(slot: Slot, index: number, reduced: boolean) {

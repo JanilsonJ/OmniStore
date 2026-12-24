@@ -24,14 +24,17 @@ export function CategoryShortcuts({
   onSelect: (category: string) => void;
 }) {
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   // Acompanha a fonte, para o rótulo não quebrar no meio da palavra.
-  const minWidth = (space[12] + space[3]) * useWindowDimensions().fontScale;
+  const minWidth = (space[12] + space[3]) * fontScale;
+  // Com fonte aumentada os rótulos ocupam o atalho inteiro e se encostariam.
+  const gap = fontScale > 1 ? space[3] : space[1];
 
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
+      contentContainerStyle={[styles.row, { gap }]}
     >
       {SHORTCUT_CATEGORIES.map(({ slug, label, icon }) => (
         <Pressable
@@ -66,7 +69,7 @@ export function CategoryShortcuts({
 }
 
 const styles = StyleSheet.create({
-  row: { flexGrow: 1, gap: space[1], paddingHorizontal: space[4] },
+  row: { flexGrow: 1, paddingHorizontal: space[4] },
   // Divide a largura quando sobra; com pouca largura, a linha rola.
   shortcut: {
     flexGrow: 1,

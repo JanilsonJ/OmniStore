@@ -21,6 +21,12 @@ export const decorationOpacity = 0.3;
 
 export const appBarHeight = 56;
 
+/** Rolagem, em dp, em que o título grande termina de encolher. */
+export const appBarCollapseDistance = 48;
+
+/** A partir desta largura, em dp, a tela é "média": trilho e mais colunas. */
+export const MEDIUM_WIDTH = 600;
+
 /** Largura máxima de formulários e painéis em telas largas, em dp. */
 export const contentMaxWidth = 480;
 
@@ -38,8 +44,8 @@ export const stateIconSize = 72;
 /** Medidas da barra de abas flutuante, em dp. */
 export const floatingTabBar = {
   height: 68,
-  /** Altura ao rolar, sem rótulos, no modo "encolher". */
-  compactHeight: 54,
+  /** Altura ao rolar, sem rótulos; as abas continuam com 48 dp de alvo. */
+  compactHeight: 58,
   /** Fração da largura que a barra encolhida ocupa. */
   compactWidthRatio: 0.8,
   sideMargin: 16,
@@ -52,6 +58,8 @@ export const floatingTabBar = {
   itemInset: 4,
   /** Largura da aba ativa no estilo expansível, em múltiplos das outras. */
   expandedWeight: 2.2,
-  // Em telas largas o plano é um trilho lateral (fase 7); até lá, não esticar.
   maxWidth: 480,
 } as const;
+
+/** Medidas do trilho lateral, que substitui a barra em telas largas. */
+export const navRail = { width: 84, itemHeight: 60 } as const;

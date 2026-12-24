@@ -2,11 +2,11 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
   appBarHeader,
+  focusAppBarHeader,
   useReducedMotion,
   useStackAnimation,
 } from '@omnistore/ui';
 import type { StoreRequest } from '../../../shared/types/modules';
-import { CartButton } from '../components/CartButton';
 import { Product } from '../types/product';
 import { CatalogScreen } from '../screens/CatalogScreen';
 import { ProductDetailScreen } from '../screens/ProductDetailScreen';
@@ -27,9 +27,6 @@ export type LojaStackParamList = {
 };
 
 const Stack = createNativeStackNavigator<LojaStackParamList>();
-
-const renderCartButton = (onPress: () => void) => () =>
-  <CartButton onPress={onPress} />;
 
 type Props = {
   onFocusModeChange?: (focused: boolean) => void;
@@ -69,13 +66,7 @@ export function LojaNavigator({
         focus: () => onFocusModeChange?.(route.name !== 'Catalog'),
       })}
     >
-      <Stack.Screen
-        name="Catalog"
-        options={({ navigation }) => ({
-          title: 'Loja',
-          headerRight: renderCartButton(() => navigation.navigate('Cart')),
-        })}
-      >
+      <Stack.Screen name="Catalog" options={{ headerShown: false }}>
         {props => (
           <CatalogScreen
             {...props}
@@ -109,7 +100,11 @@ export function LojaNavigator({
       <Stack.Screen
         name="Review"
         component={ReviewScreen}
-        options={{ title: 'Revisar pedido', animation: reviewAnimation }}
+        options={{
+          title: 'Revisar pedido',
+          header: focusAppBarHeader,
+          animation: reviewAnimation,
+        }}
       />
       <Stack.Screen
         name="OrderConfirmed"

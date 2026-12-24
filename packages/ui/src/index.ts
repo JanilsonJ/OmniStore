@@ -4,11 +4,12 @@
  */
 export {
   tabBarChrome,
+  useRailInset,
   useReportTabBarScroll,
   useTabBarCompact,
   useTabBarInset,
 } from './chrome/tabBarChrome';
-export { AppBar, appBarHeader } from './components/AppBar';
+export { AppBar, appBarHeader, focusAppBarHeader } from './components/AppBar';
 export type { AppBarHeaderProps, AppBarProps } from './components/AppBar';
 export { BottomSheet } from './components/BottomSheet';
 export type { BottomSheetProps } from './components/BottomSheet';
@@ -69,7 +70,9 @@ export {
   contentMaxWidth,
   decorationOpacity,
   floatingTabBar,
+  MEDIUM_WIDTH,
   MIN_TOUCH_TARGET,
+  navRail,
   stateIconSize,
   stateOpacity,
   swipeRemoveDistance,

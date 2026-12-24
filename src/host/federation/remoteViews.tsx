@@ -20,7 +20,11 @@ function ScreenLoading() {
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.bg }]}>
-      <ActivityIndicator size="large" color={colors.primary} />
+      <ActivityIndicator
+        size="large"
+        color={colors.primary}
+        accessibilityLabel="Carregando"
+      />
     </View>
   );
 }
@@ -36,7 +40,7 @@ function ScreenUnavailable({
 
   return (
     <View style={[styles.fill, styles.message, { backgroundColor: colors.bg }]}>
-      <Text variant="title3" align="center">
+      <Text variant="title3" align="center" accessibilityRole="header">
         {label} indisponível
       </Text>
       <Text color="textMuted" align="center">

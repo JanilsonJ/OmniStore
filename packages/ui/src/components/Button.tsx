@@ -109,7 +109,12 @@ export function Button({
           <View style={[styles.content, loading && styles.hidden]}>
             {leading && <Icon name={leading} color={content} size="sm" />}
             <View style={styles.label}>
-              <Text variant="label" color={content} align="center">
+              {/* Com ícone antes, um rótulo quebrado fica junto dele. */}
+              <Text
+                variant="label"
+                color={content}
+                align={leading ? undefined : 'center'}
+              >
                 {label}
               </Text>
             </View>

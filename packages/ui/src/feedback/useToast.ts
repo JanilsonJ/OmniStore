@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { ActiveToast, toastStore } from './toast';
 import { useScreenReaderEnabled } from './useScreenReaderEnabled';
 
 const VISIBLE_MS = 5000;
 
-/** Toast atual, já cuidando do anúncio ao leitor de tela e da expiração. */
+/**
+ * Toast atual, já cuidando da expiração e, no iOS, do anúncio ao leitor de tela
+ * (no Android, a região viva do `FeedbackHost` anuncia).
+ */
 export function useToast(): {
   current: ActiveToast | null;
   /** Suspende a expiração do toast atual enquanto for `true`. */
@@ -29,7 +32,7 @@ export function useToast(): {
   );
 
   useEffect(() => {
-    if (!current) return;
+    if (!current || Platform.OS === 'android') return;
 
     const { message, action } = current;
     AccessibilityInfo.announceForAccessibility(

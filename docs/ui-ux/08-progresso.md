@@ -13,7 +13,7 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 | 4. Loja | Concluída em 24/12/2026 |
 | 5. Fidelidade | Concluída em 24/12/2026 |
 | 6. Início federado | Concluída em 24/12/2026 |
-| 7. Qualidade | Não iniciada |
+| 7. Qualidade | Feita em 24/12/2026, com itens sem validação |
 
 ## Ambiente de referência
 
@@ -159,4 +159,24 @@ O autor avisou que não estaria disponível e pediu para seguir tomando as decis
 **Riscos:** os dois remotes passaram a ser baixados na abertura do app; o custo não foi medido.
 
 **Não verificado:** fluidez da cascata e da troca do skeleton pelo conteúdo, TalkBack, fonte grande e paisagem no Início.
+
+## Fase 7: Qualidade
+
+**Feito:** arranjo para fonte grande (cartão de saldo, cupom no carrinho, toast, atalhos); trilho lateral a partir de 600 dp; título da Loja que encolhe e crossfade da grade; fim da lista lembrado durante uma atualização; ícones da barra de navegação acompanhando o tema; tema salvo aplicado antes do JavaScript; anúncio do toast por região viva no Android; rótulos de acessibilidade. `@omnistore/ui` 0.7.0. Exige APK novo (mudou Kotlin).
+
+**Verificado no Note10+ (release, modo local):** fonte 2,0; paisagem com trilho, que some em produto, carrinho e revisão; título encolhendo; troca Claro, Escuro e Sistema, com o app aberto e pelo sistema, com os ícones certos; imagem compartilhada na ida e na volta. Modo federado (debug): Início, Loja, "Trocar" até os cupons e giro com o app aberto. Capturas em [`img/fase-7/`](img/fase-7/).
+
+**Desempenho: não melhorou.** Produto, ida e volta, em release: mediana de 29 ms, e 72 a 88% dos quadros fora do prazo de 16,7 ms. O commit anterior, medido no mesmo dia e com o mesmo roteiro, deu 26 a 29 ms e 44 a 68%. A Fase 4 havia medido 22 ms e 33% em outro momento. A amostra é pequena e o aparelho estava em uso e com rede irregular, então não dá para afirmar regressão; também não dá para descartar. Uma tentativa de reduzir nós animados no crossfade e outra revertendo as telas da Loja não mudaram a mediana. Próximo passo: medir com o aparelho parado, várias vezes, e perfilar a transição com Perfetto.
+
+**Armadilhas encontradas:**
+
+- Quebra de linha por `flexBasis` proporcional à fonte não funcionou no Yoga; a troca de layout é explícita por `fontScale`.
+- Para mudar os ícones da barra de navegação com o app aberto, o AndroidX mexe na flag antiga, que o sistema ignora depois que a API nova foi usada.
+- Medir quadros só com os dados na tela: tocar num skeleton produz números sem sentido.
+
+**Contrato:** um remote compilado com `@omnistore/ui` anterior a 0.7.0, num host novo em tela larga, estoura a grade, porque o `Screen` passou a reservar o trilho. Publicar host e remotes juntos.
+
+**Pendente:** foco ao fechar painéis e ordem de leitura no produto; erros de carregamento podem não ser anunciados; rodapés ocupam muita altura em paisagem; a barra de abas recalcula layout a cada quadro; a splash do Android 12+ segue o tema do sistema.
+
+**Não verificado:** TalkBack, fluidez percebida, "Remover animações", 360 dp de largura, a outra rotação da paisagem, iOS e release federado.
 

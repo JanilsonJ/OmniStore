@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { memo, useRef } from 'react';
 import { Pressable, StyleSheet, View, ViewInstance } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -36,8 +36,7 @@ type Props = {
   onAdd: (product: Product, source: ViewInstance | null) => void;
 };
 
-/** Cartão do catálogo, que encolhe enquanto está pressionado. */
-export function ProductCard({ product, width, onPress, onAdd }: Props) {
+function ProductCardView({ product, width, onPress, onAdd }: Props) {
   const { colors } = useTheme();
   const scale = useSharedValue(1);
   const reduced = useReducedMotion();
@@ -113,6 +112,12 @@ export function ProductCard({ product, width, onPress, onAdd }: Props) {
     </Animated.View>
   );
 }
+
+/**
+ * Cartão do catálogo, que encolhe enquanto está pressionado. Memorizado: a
+ * pilha renderiza o catálogo a cada tela aberta, no meio da transição.
+ */
+export const ProductCard = memo(ProductCardView);
 
 const styles = StyleSheet.create({
   // Estica até a altura do cartão vizinho na mesma linha.

@@ -1,11 +1,13 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   contentMaxWidth,
+  MEDIUM_WIDTH,
   Screen,
   SegmentedControl,
   space,
+  Text,
 } from '@omnistore/ui';
 import { FederationDiagnostics } from 'host-domains';
 import { SignOutCard } from '../components/SignOutCard';
@@ -28,6 +30,7 @@ export function ProfileScreen({ navigation }: Props) {
     setTabBarScroll,
     setAnimations,
   } = usePreferencesStore();
+  const wide = useWindowDimensions().width >= MEDIUM_WIDTH;
 
   return (
     <Screen scroll>
@@ -44,6 +47,12 @@ export function ProfileScreen({ navigation }: Props) {
           value={theme}
           onChange={setTheme}
         />
+        {wide && (
+          <Text variant="caption" color="textMuted">
+            Em telas largas a navegação é um trilho lateral. As duas opções da
+            barra valem nas telas estreitas.
+          </Text>
+        )}
         <SegmentedControl
           label="Estilo da barra"
           options={[

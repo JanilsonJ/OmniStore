@@ -69,6 +69,7 @@ export function CartScreen({ navigation, onOpenCoupons }: Props) {
         title="Carrinho"
         subtitle={count > 0 ? units : undefined}
         onBack={navigation.goBack}
+        focusMode
       />
       <Screen bottom="system">
         {items.length === 0 ? (

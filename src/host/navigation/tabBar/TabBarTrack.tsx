@@ -1,14 +1,15 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
 } from 'react-native-reanimated';
 import { radius, useReducedMotion, useTheme } from '@omnistore/ui';
+import { TabButton } from './TabButton';
 import { TabItemContent, TabItemLayout } from './TabItemContent';
 import { TabSlot } from './TabSlot';
 import { computeSlots } from './tabBarLayout';
-import { tabAccessibilityLabel, TabName, TABS } from './tabs';
+import { TabName, TABS } from './tabs';
 import { usePillEdges } from './usePillEdges';
 
 type Props = {
@@ -79,24 +80,18 @@ export function TabBarTrack({
       <View style={styles.row} accessibilityRole="tablist">
         {names.map((name, index) => (
           <TabSlot key={name} width={slots[index].width} reduced={reduced}>
-            <Pressable
-              accessibilityRole="tab"
-              accessibilityState={{ selected: index === activeIndex }}
-              accessibilityLabel={tabAccessibilityLabel(
-                name,
-                cartCount,
-                index + 1,
-                names.length,
-              )}
-              onPress={() => onPress(index)}
-              onLongPress={() => onLongPress(index)}
-              onPressIn={() => pressedIndex.set(index)}
-              onPressOut={() => pressedIndex.set(-1)}
-              style={styles.pressable}
-              testID={`tab-${name}`}
+            <TabButton
+              name={name}
+              index={index}
+              total={names.length}
+              selected={index === activeIndex}
+              cartCount={cartCount}
+              pressedIndex={pressedIndex}
+              onPress={onPress}
+              onLongPress={onLongPress}
             >
               {content(name, index, false)}
-            </Pressable>
+            </TabButton>
           </TabSlot>
         ))}
       </View>
@@ -122,7 +117,6 @@ export function TabBarTrack({
 const styles = StyleSheet.create({
   track: { flex: 1 },
   row: { flex: 1, flexDirection: 'row' },
-  pressable: { flex: 1 },
   pill: {
     position: 'absolute',
     top: 0,

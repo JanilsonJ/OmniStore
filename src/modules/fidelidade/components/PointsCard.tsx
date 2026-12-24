@@ -1,15 +1,16 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   Button,
   decorationOpacity,
+  LARGE_FONT_SCALE,
   radius,
   space,
   Text,
   useTheme,
 } from '@omnistore/ui';
-import { useCountingPoints } from '../hooks/useCountingPoints';
 import { formatPoints } from '../rules/points';
+import { CountingPoints } from './CountingPoints';
 
 type Props = {
   available: number;
@@ -30,7 +31,8 @@ export function PointsCard({
   onOpenCoupons,
 }: Props) {
   const { colors } = useTheme();
-  const shown = useCountingPoints(available, active);
+  // Com fonte grande, a frase ao lado do botão vira uma palavra por linha.
+  const stacked = useWindowDimensions().fontScale > LARGE_FONT_SCALE;
 
   return (
     <View style={[styles.card, { backgroundColor: colors.hero }]}>
@@ -49,9 +51,15 @@ export function PointsCard({
           Saldo disponível
         </Text>
         <View style={styles.balance}>
-          <Text variant="display" color="onHero">
-            {formatPoints(shown)}
-          </Text>
+          {/* Em 360 dp e fonte 2,0, o número encolhe em vez de partir. */}
+          <CountingPoints
+            value={available}
+            active={active}
+            variant="display"
+            color="onHero"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          />
           <Text variant="title3" color="sun">
             pts
           </Text>
@@ -67,7 +75,7 @@ export function PointsCard({
           </Text>
         </View>
       )}
-      <View style={[styles.row, styles.footer]}>
+      <View style={[styles.row, styles.footer, stacked && styles.stacked]}>
         <View style={styles.message}>
           {message && (
             <Text variant="label" color="onHero">
@@ -111,5 +119,10 @@ const styles = StyleSheet.create({
     rowGap: space[2],
     marginTop: space[2],
   },
-  message: { flexGrow: 1, flexShrink: 1, flexBasis: space[12] * 3 },
+  stacked: {
+    flexDirection: 'column',
+    flexWrap: 'nowrap',
+    alignItems: 'flex-start',
+  },
+  message: { flexGrow: 1, flexShrink: 1 },
 });

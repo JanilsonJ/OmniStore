@@ -6,6 +6,7 @@ import { space } from '../tokens/spacing';
 // Combinado entre quem desenha a barra (host) e as telas que ficam atrás dela
 // (host e remotes), sem passar pelo contrato de cada módulo.
 const inset = createStore(0);
+const railInset = createStore(0);
 const compact = createStore(false);
 const hidden = createStore(false);
 
@@ -18,6 +19,10 @@ export const tabBarChrome = {
   setInset(value: number): void {
     inset.set(value);
   },
+  /** Largura ocupada pelo trilho lateral além da área do sistema, ou 0. */
+  setRailInset(value: number): void {
+    railInset.set(value);
+  },
   setHidden(value: boolean): void {
     hidden.set(value);
   },
@@ -27,6 +32,7 @@ export const tabBarChrome = {
   /** Chamado quando a barra deixa de existir. */
   reset(): void {
     inset.set(0);
+    railInset.set(0);
     compact.set(false);
     hidden.set(false);
   },
@@ -38,6 +44,15 @@ export const tabBarChrome = {
  */
 export function useTabBarInset(): number {
   return useSyncExternalStore(inset.subscribe, inset.get);
+}
+
+/**
+ * Espaço à esquerda ocupado pelo trilho das telas largas (0 nas estreitas).
+ * `Screen` e `AppBar` já o descontam; só quem calcula larguras a partir da
+ * janela, como uma grade, precisa lê-lo. Telas de foco o ignoram.
+ */
+export function useRailInset(): number {
+  return useSyncExternalStore(railInset.subscribe, railInset.get);
 }
 
 /** Para o que flutua sobre a tela, como o toast; o conteúdo não usa. */
