@@ -10,8 +10,8 @@ Cada fase termina com o app rodando nos modos local e federado, e com tsc, lint 
 | --- | --- | --- | --- | --- |
 | 0. Linha de base | Capturas do app atual no Note10+, claro, escuro e paisagem; decisões de marca | Os dois itens "provável" do diagnóstico confirmados ou descartados | — | P |
 | 1. Provas de federação | Pacote com tokens, Text, Button e toast; SVG; Reanimated e um worklet na Loja | Toast da Loja aparece no host; worklet do remote roda; versão diferente testada | singleton, eager, versão, código de UI vindo de remote | G |
-| 2. Fundamentos e casca | Tokens, ícones, Screen, AppBar, barra flutuante, transições de aba e pilha, formatMoney | Sem cabeçalho duplo, pílula correta nas 4 abas, nada escondido atrás da barra | Host dono da moldura, remote dono do header | M |
-| 3. Acesso e perfil | TextField, Login, Cadastro, Perfil e tema | Formulário usável com teclado aberto e TalkBack | Tema atravessa os bundles pelo React Native compartilhado | M |
+| 2. Fundamentos e casca | Tokens, ícones, Screen, AppBar, barra flutuante (dois estilos, fixa ou encolhendo), preferências persistidas, transições de aba e pilha, formatMoney | Sem cabeçalho duplo, pílula correta nas 4 abas e nas quatro combinações da barra, nada escondido atrás dela | Host dono da moldura, remote dono do header | M |
+| 3. Acesso e perfil | TextField, Login, Cadastro, Perfil, tema e configurações (barra e animação) | Formulário usável com teclado aberto e TalkBack; preferências mantidas após reabrir | Tema atravessa os bundles pelo React Native compartilhado | M |
 | 4. Loja | Busca, grade paginada (useInfiniteQuery), filtros, produto com imagem compartilhada, voo ao carrinho, arrasto, revisão e estados | Sem Alert no fluxo; transições sem salto em release | Remote grande com cache do host | G |
 | 5. Fidelidade | Saldo com contagem, cupons, resgate com selo, meus cupons e uso no carrinho | Cupom resgatado desconta no carrinho | Comunicação entre remotes mediada pelo host | M |
 | 6. Início federado | Exposes HomeShelf e PointsSummary | Cada bloco carrega e falha sozinho | Vários exposes, carregamento em paralelo | M |
@@ -50,20 +50,29 @@ Fases 0 e 1. Elas respondem as duas perguntas que podem mudar o resto: o design 
 | iOS e release federado não validados | Média | Não anunciar como prontos |
 | Conteúdo da DummyJSON em inglês numa interface em português | Baixa | Traduzir categorias no app; nomes e descrições ficam como vêm |
 
-## Decisões em aberto
+## Decisões
 
-| Decisão | Proposta | Alternativa |
+Definidas em 24/12/2026. Definido não é implementado.
+
+| Tema | Escolha | Consequência |
 | --- | --- | --- |
-| Identidade | Índigo, amarelo solar e Manrope | Manter o azul atual e a fonte do sistema (sem asset novo) |
-| Design system na federação | A: pacote compartilhado | B: cópia por build |
-| Estilo da barra | Deslizante, com rótulos sempre visíveis | Expansível: rótulo só na aba ativa |
-| Barra ao rolar | Fixa | Encolher no catálogo |
-| Motor de animação | Reanimated + Gesture Handler | Só Animated: sem arrasto suave nem imagem compartilhada, e sem dependência nova |
-| Abas na tela de produto e carrinho | Esconder, via onFocusModeChange | Manter as abas e evitar mudar o contrato |
-| Cupom entre Fidelidade e Loja | Mediado pelo host, na Fase 5 | Deixar os domínios sem conversa |
-| Preço exibido e somado | Com desconto: price × (1 − discountPercentage/100), a mesma conta do discountedTotal dos carrinhos da DummyJSON. Muda o total de hoje | Manter o preço cheio e não mostrar desconto |
-| Ícones | react-native-svg com desenho próprio | Fonte de ícones própria (ainda é asset nativo) |
-| Início | Widgets expostos pelos remotes | Atalhos estáticos no host |
+| Cores | Índigo e amarelo solar, valores de [`tokens/cores.json`](tokens/cores.json) | Substituem o azul atual |
+| Fonte | Manrope | Asset nativo: novo APK |
+| Design system na federação | A: pacote local compartilhado | Remotes dependem da versão do host; provar na Fase 1 |
+| Motor de animação | Reanimated, Worklets e Gesture Handler | Novo APK e nova transformação de código no host e em todos os remotes; provar na Fase 1 |
+| Ícones | react-native-svg com desenho próprio | Novo APK |
+| Estilo da barra | Deslizante e expansível, à escolha | Duas variações para construir e testar |
+| Barra ao rolar | Fixa e encolher no catálogo, à escolha | A Loja precisa avisar a rolagem ao host; são quatro combinações com o estilo |
+| Animação | Pode ser desativada nas configurações | A preferência precisa chegar aos remotes |
+| Abas em produto, carrinho e revisão | Esconder | Novo `onFocusModeChange` no contrato |
+| Preço exibido e somado | Com desconto: price × (1 − discountPercentage/100), a mesma conta do discountedTotal dos carrinhos da DummyJSON | Muda o total de hoje |
+| Cupom entre Fidelidade e Loja | Mediado pelo host, na Fase 5 | Novos `coupon` e `onUseCoupon` |
+| Início | Blocos expostos pelos remotes | Novos `exposes` |
+
+Também definido:
+
+- O padrão é a barra deslizante e fixa.
+- A opção de desativar animação vale para o app inteiro. "Remover animações" do Android prevalece: o app pode desligar movimento, nunca religar.
 
 ## Fontes
 

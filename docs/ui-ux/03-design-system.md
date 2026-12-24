@@ -38,7 +38,7 @@ Personalidade: **clara** (preço e saldo sem enfeite), **calorosa** (frases dire
 
 ### Tipografia
 
-Fonte proposta: Manrope (OFL), pesos 500, 600, 700 e 800, com algarismos tabulares. Como asset nativo, entra no binário do host; sem recompilar, use a fonte do sistema com a mesma escala. O texto acompanha a preferência do aparelho; limite `maxFontSizeMultiplier` apenas em abas e badges.
+Fonte: Manrope (OFL), pesos 500, 600, 700 e 800, com algarismos tabulares. Como asset nativo, entra no binário do host; sem recompilar, use a fonte do sistema com a mesma escala. O texto acompanha a preferência do aparelho; limite `maxFontSizeMultiplier` apenas em abas e badges.
 
 | Estilo | Tamanho/linha | Peso | Uso |
 | --- | --- | --- | --- |

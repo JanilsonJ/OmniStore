@@ -61,7 +61,7 @@ As fases 0 a 3 e 5 foram concluídas no Android. As próximas etapas são:
 
 ## Plano de UI/UX e design system (ainda não implementado)
 
-O redesenho do app está planejado e documentado em [docs/ui-ux/](docs/ui-ux/README.md): diagnóstico do app atual, design system próprio (`omni-ui`), mockups, barra de abas flutuante, transições e roteiro. A direção visual foi aprovada em 24/12/2026; há decisões em aberto e **nada disso existe no código ainda**.
+O redesenho do app está planejado e documentado em [docs/ui-ux/](docs/ui-ux/README.md): diagnóstico do app atual, design system próprio (`omni-ui`), mockups, barra de abas flutuante, transições e roteiro. A direção visual e as decisões principais foram definidas em 24/12/2026; **nada disso existe no código ainda**.
 
 ![Telas propostas da Loja](docs/ui-ux/img/telas-loja.png)
 

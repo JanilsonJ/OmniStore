@@ -6,7 +6,7 @@
 | --- | --- |
 | Direção visual: cores, componentes e telas | **Aprovada** |
 | Barra de abas flutuante, transições e microinterações | **Aprovada como plano** |
-| Decisões listadas abaixo | **Em aberto** |
+| Decisões listadas abaixo | **Definidas** |
 | Implementação no código | **Não iniciada** |
 
 O objetivo principal do projeto continua sendo estudar Module Federation. Este plano entra como o próximo eixo, e a parte que toca a federação (pacote compartilhado e animação vinda de remotes) é provada antes do resto.
@@ -27,19 +27,26 @@ Dados reaproveitáveis: [`tokens/cores.json`](tokens/cores.json) (temas claro e 
 
 O canvas original, com o protótipo animado, está em um [artifact privado no claude.ai](https://claude.ai/artifact/2sTR8dzW8htB1neq5pJzVQ): só o autor do projeto consegue abrir. O protótipo não está neste repositório; o comportamento dele está descrito no documento 05.
 
-## Decisões em aberto
+## Decisões
 
-A coluna "Proposta" é a recomendação do plano, não uma escolha confirmada.
+Definidas pelo autor do projeto em 24/12/2026. Definido não é implementado.
 
-| Decisão | Proposta | Alternativa |
-| --- | --- | --- |
-| Estilo da barra | Deslizante, quatro rótulos visíveis | Expansível: rótulo só na aba ativa |
-| Barra ao rolar | Fixa | Encolher no catálogo |
-| Barra em produto, carrinho e revisão | Esconder, via `onFocusModeChange` | Manter e não mudar o contrato |
-| Motor de animação | Reanimated 4.9 + Worklets 0.15 + Gesture Handler | Só `Animated`, sem imagem compartilhada |
-| Design system na federação | Pacote local compartilhado | Cópia por build |
+| Decisão | Escolha |
+| --- | --- |
+| Cores | As do planejamento (índigo e amarelo solar), em [`tokens/cores.json`](tokens/cores.json) |
+| Fonte | Manrope, a do planejamento |
+| Design system na federação | Pacote local compartilhado |
+| Motor de animação | Reanimated, Worklets e Gesture Handler |
+| Ícones | `react-native-svg` |
+| Estilo da barra | As duas (deslizante e expansível), à escolha nas configurações |
+| Barra ao rolar | Os dois comportamentos (fixa e encolher), à escolha nas configurações |
+| Animação | Pode ser desativada nas configurações |
+| Barra em produto, carrinho e revisão | Esconder |
+| Preço exibido e somado | Com desconto |
+| Cupom entre Fidelidade e Loja | Mediado pelo host |
+| Tela Início | Blocos expostos pelos remotes |
 
-As demais (identidade, preço com desconto, cupom entre domínios, ícones e Início) estão no [roteiro](07-roteiro.md#decisões-em-aberto).
+O padrão é a barra deslizante e fixa, e a opção de desativar animação vale para o app inteiro, não só para a barra. Detalhes no [roteiro](07-roteiro.md#decisões).
 
 ## Por onde começar
 

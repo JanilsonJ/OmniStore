@@ -18,7 +18,7 @@ São mockups em HTML, não capturas do app. Medidas em dp numa tela de 411 × 86
 - Filtros em bottom sheet; produto é página própria.
 - Adicionar ao carrinho avisa por toast, sem `Alert`.
 - Remover tem "Desfazer"; a compra passa por "Revisar pedido".
-- Produto, carrinho e revisão escondem a barra de abas (decisão em aberto).
+- Produto, carrinho e revisão escondem a barra de abas.
 
 ## Fidelidade
 

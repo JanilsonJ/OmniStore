@@ -76,7 +76,7 @@ const SHARED_PACKAGES = [
 | Item | Decisão | Motivo |
 | --- | --- | --- |
 | react-native-svg 15.16.2 | Adicionar | Ícones próprios. É nativo: exige novo APK e entra no shared |
-| Fonte Manrope | Opcional | Asset nativo: também exige novo APK |
+| Fonte Manrope | Adicionar | Asset nativo: também exige novo APK |
 | Reanimated 4.9.0 + Worklets 0.15.0 | Adicionar (revisto) | Elemento compartilhado, animações de layout e gestos. Compatíveis com RN 0.89 pela tabela do próprio pacote. São nativos: novo APK, shared e plugin Babel em cada build |
 | Gesture Handler 3 | Adicionar após prova | Arrastar item e painel. A versão 3.5.2 não declara suporte ao RN 0.89: testar; se falhar, PanResponder |
 | Biblioteca de UI pronta | Não | O objetivo é componente próprio |
@@ -144,6 +144,13 @@ export interface PointsSummaryProps {
   onOpenCoupons: () => void;
 }
 ```
+
+### Configurações escolhidas em 24/12/2026
+
+Duas delas atravessam a fronteira host/remote e ainda precisam de desenho na Fase 2:
+
+- **Animação desligada:** o host guarda a preferência (Zustand) e a repassa ao omni-ui, que a combina com a do sistema. Os remotes leem do omni-ui. O pacote continua sem conhecer Zustand.
+- **Barra encolhendo:** a Loja precisa avisar a rolagem do catálogo. Proposta: um hook do omni-ui, ao lado de `useTabBarInset`, sem nova prop no contrato.
 
 ## Organização do código
 

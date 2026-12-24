@@ -104,13 +104,27 @@ Ela pertence ao host: entra pela propriedade tabBar do navegador de abas, e os r
 | Toast e rodapés | O toast fica acima da barra; telas com botão fixo escondem a barra |
 | Teclado | A barra se esconde |
 | Telas de foco | Produto, carrinho e revisão: desce e sai |
-| Ao rolar | Fixa (proposta). Encolher é opcional: economiza espaço, mas tira os rótulos |
+| Ao rolar | Fixa ou encolher no catálogo, à escolha nas configurações. Encolher economiza espaço, mas tira os rótulos |
 | Tocar na aba ativa | Volta ao topo, como hoje faz a navegação padrão |
 | Leitor de tela | `role: tab`, estado selecionado e "Loja, 3 itens no carrinho, aba 2 de 4" |
 
+## Configurações
+
+Definido em 24/12/2026. Ficam no Perfil (host) e são persistidas.
+
+| Opção | Valores | Padrão |
+| --- | --- | --- |
+| Estilo da barra | Deslizante (quatro rótulos) · expansível (rótulo só na aba ativa) | Deslizante |
+| Barra ao rolar | Fixa · encolher no catálogo | Fixa |
+| Animações | Ligadas · desligadas | Ligadas |
+
+A tabela da barra acima descreve o estilo deslizante. A expansível muda só a largura das abas e os rótulos.
+
 ## Movimento reduzido
 
-| Animação | Com "Remover animações" ligado no Android |
+Vale quando "Remover animações" está ligado no Android ou quando a animação é desligada no app.
+
+| Animação | Comportamento |
 | --- | --- |
 | Transições de tela e aba | Fade de 150 ms, sem deslocamento |
 | Pílula da barra | Salta para a aba |
