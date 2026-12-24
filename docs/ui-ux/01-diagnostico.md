@@ -1,6 +1,6 @@
 # Diagnóstico do app atual
 
-> **Status:** proposta aprovada em 24/12/2026. **Nada disto foi implementado** no código. [Voltar ao índice](README.md).
+> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 Análise do código no commit `a4430b8`. Os itens que dependiam do aparelho foram testados em 24/12/2026 num Galaxy Note10+ (Android 12), em modo local e build de desenvolvimento. As capturas estão em [`img/linha-de-base/`](img/linha-de-base/).
 

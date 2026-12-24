@@ -1,6 +1,6 @@
 # Arquitetura do design system e das animações na federação
 
-> **Status:** proposta aprovada em 24/12/2026. **Nada disto foi implementado** no código. [Voltar ao índice](README.md).
+> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 É a parte mais arriscada do plano e a que mais ensina sobre Module Federation. Por isso ela é provada primeiro, com um botão e um toast, antes de existir o resto.
 
@@ -8,7 +8,7 @@
 
 Uma pasta importada pelo host e pelos remotes é compilada dentro de **cada** bundle. Sem declará-la em `shared`, cada build tem a sua cópia: um `createContext` ou uma fila de toasts no nível do módulo viram objetos diferentes. O remote chamaria `toast.show()` e nada apareceria no host.
 
-Isso é o comportamento esperado do Module Federation. Ainda não foi reproduzido neste projeto: reproduzir é o primeiro experimento da Fase 1.
+Isso é o comportamento esperado do Module Federation, reproduzido na Fase 1: sem o `shared`, o toast do remote não apareceu ([progresso](08-progresso.md#fase-1-provas-de-federação)).
 
 ## A solução proposta
 
@@ -28,7 +28,9 @@ flowchart TB
 | B. Cópia por build, sem estado | Cada bundle leva o seu omni-ui; nada de Context nem fila no módulo; toast vira callback do contrato | Remotes independentes de verdade | Código repetido; um remote antigo fica visualmente diferente; contrato cresce |
 | C. Host injeta componentes por props | Remotes recebem Button, Toast etc. do host | Sem shared | Acoplamento alto e tipos difíceis; não recomendada |
 
-## O que muda na configuração (esboço, não testado)
+## O que muda na configuração (esboço anterior à implementação)
+
+A configuração testada está em [`federation/config`](../../federation/config); este esboço fica como registro do plano.
 
 ```ts
 // federation/config/shared.mjs
@@ -82,7 +84,9 @@ const SHARED_PACKAGES = [
 | Biblioteca de UI pronta | Não | O objetivo é componente próprio |
 | Clipboard | Não | Em vez de copiar o código, "Usar na Loja" aplica o cupom |
 
-## Animação na federação (esboço, não testado)
+## Animação na federação (esboço anterior à implementação)
+
+O que foi testado está no [progresso](08-progresso.md#fase-1-provas-de-federação) e em [`federation/config/rules.mjs`](../../federation/config/rules.mjs).
 
 ```ts
 // babel.config.js

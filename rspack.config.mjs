@@ -2,6 +2,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as Repack from '@callstack/repack';
 import { getRemoteUrls } from './federation/config/remotes.mjs';
+import {
+  createReanimatedPlugin,
+  getModuleRules,
+} from './federation/config/rules.mjs';
 import { createShared } from './federation/config/shared.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -29,14 +33,10 @@ export default Repack.defineRspackConfig(({ platform }) => ({
       ),
     },
   },
-  module: {
-    rules: [
-      ...Repack.getJsTransformRules(),
-      ...Repack.getAssetTransformRules(),
-    ],
-  },
+  module: { rules: getModuleRules() },
   plugins: [
     new Repack.RepackPlugin(),
+    createReanimatedPlugin(),
     isFederated &&
       new Repack.plugins.ModuleFederationPluginV2({
         name: 'omnistore_host',

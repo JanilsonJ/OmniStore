@@ -20,18 +20,32 @@ const SHARED_PACKAGES = [
   '@react-navigation/native',
   '@react-navigation/native-stack',
   '@tanstack/react-query',
+  'react-native-gesture-handler',
   'react-native-mmkv',
   'react-native-nitro-modules',
+  'react-native-reanimated',
   'react-native-safe-area-context',
   'react-native-screens',
+  'react-native-svg',
+  'react-native-worklets',
   'zustand',
 ];
 
 /**
- * Pacotes instalados por "file:". Sem `requiredVersion`, o Rspack usaria o texto
- * "file:..." do package.json, que não é um intervalo semver.
+ * Pacotes em que o intervalo exigido não pode ser tirado do package.json de quem
+ * importa:
+ * - '@omnistore/ui' é instalado por "file:", e esse texto não é semver;
+ * - as bibliotecas de animação e gestos aparecem nas devDependencies umas das
+ *   outras (e do nitro-modules) com versões antigas, o que geraria aviso de
+ *   versão incompatível em runtime.
  */
-const LOCAL_PACKAGES = new Set(['@omnistore/ui']);
+const EXPLICIT_VERSION_PACKAGES = new Set([
+  '@omnistore/ui',
+  'react-native-gesture-handler',
+  'react-native-reanimated',
+  'react-native-svg',
+  'react-native-worklets',
+]);
 
 /**
  * O Rspack procura a versão no package.json mais próximo do arquivo resolvido. O
@@ -57,7 +71,9 @@ export function createShared({ eager }) {
       const version = getInstalledVersion(name);
       const config = { singleton: true, eager, version };
       // Cada build exige a versão com que foi compilado, ou uma compatível.
-      if (LOCAL_PACKAGES.has(name)) config.requiredVersion = `^${version}`;
+      if (EXPLICIT_VERSION_PACKAGES.has(name)) {
+        config.requiredVersion = `^${version}`;
+      }
       return [name, config];
     }),
   );

@@ -1,6 +1,6 @@
 # Design system (omni-ui)
 
-> **Status:** proposta aprovada em 24/12/2026. **Nada disto foi implementado** no código. [Voltar ao índice](README.md).
+> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 ![Componentes](img/componentes.png)
 

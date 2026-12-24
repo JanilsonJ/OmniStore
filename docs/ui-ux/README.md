@@ -7,7 +7,7 @@
 | Direção visual: cores, componentes e telas | **Aprovada** |
 | Barra de abas flutuante, transições e microinterações | **Aprovada como plano** |
 | Decisões listadas abaixo | **Definidas** |
-| Implementação no código | **Não iniciada** |
+| Implementação no código | **Fases 0 e 1 concluídas**; 2 a 7 não iniciadas |
 
 O objetivo principal do projeto continua sendo estudar Module Federation. Este plano entra como o próximo eixo, e a parte que toca a federação (pacote compartilhado e animação vinda de remotes) é provada antes do resto.
 
@@ -56,7 +56,7 @@ O padrão é a barra deslizante e fixa, e a opção de desativar animação vale
 
 ## O que foi e o que não foi verificado
 
-Verificado em 24/12/2026, no commit `a4430b8`:
+Verificado em 24/12/2026, no commit `a4430b8`, antes de qualquer implementação (o que veio depois está no [progresso](08-progresso.md)):
 
 - `tsc`, `lint` e os 3 testes passavam antes deste plano.
 - Versões em `node_modules`: React Native 0.89.0, React 19.3.0, Re.Pack 5.5.1, Rspack 1.7.12, TanStack Query 5.108.7 e Zustand 5.1.0.
@@ -65,10 +65,7 @@ Verificado em 24/12/2026, no commit `a4430b8`:
 
 **Não verificado:**
 
-- Nada foi implementado, instalado ou testado em aparelho.
 - O protótipo é simulação em HTML e CSS; fluidez, molas e gestos só se confirmam no app.
-- Worklets vindos de um remote, e o `@omnistore/ui` no `shared`.
-- Gesture Handler 3 com React Native 0.89.
 - iOS e modo federado em release continuam sem validação.
 
 Versões e documentação mudam. Antes de implementar, repita a conferência descrita no [plano de Federation](../PLANO-ESTUDO-MODULE-FEDERATION.md#regra-de-compatibilidade-de-versões).

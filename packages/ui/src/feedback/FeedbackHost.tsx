@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space } from '../tokens/spacing';
 import { toastStore } from './toast';
+import { ToastMotion } from './ToastMotion';
 import { ToastView } from './ToastView';
 import { useToast } from './useToast';
 
@@ -15,12 +16,12 @@ const CURRENT_TAB_BAR_HEIGHT = 49;
  * `SafeAreaProvider` e depois da navegação, para ficar por cima dela.
  */
 export function FeedbackHost() {
-  const current = useToast();
+  const { current, setHeld, closable } = useToast();
   const insets = useSafeAreaInsets();
-
-  if (!current) return null;
+  const dismiss = () => current && toastStore.dismiss(current.id);
 
   return (
+    // Fica montado mesmo vazio: a animação de saída precisa do contêiner.
     <View
       // Só o toast recebe toque; o resto da tela continua utilizável.
       pointerEvents="box-none"
@@ -33,16 +34,26 @@ export function FeedbackHost() {
         },
       ]}
     >
-      <ToastView
-        key={current.id}
-        message={current.message}
-        action={current.action}
-        onDismiss={() => toastStore.dismiss(current.id)}
-      />
+      {current && (
+        <ToastMotion
+          key={current.id}
+          onDismiss={dismiss}
+          onDragChange={setHeld}
+        >
+          <ToastView
+            message={current.message}
+            action={current.action}
+            closable={closable}
+            onDismiss={dismiss}
+          />
+        </ToastMotion>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  host: { position: 'absolute' },
+  // Altura fixa: se o contêiner encolhesse quando o toast sai da árvore, a
+  // animação de saída saltaria para baixo.
+  host: { position: 'absolute', top: 0, justifyContent: 'flex-end' },
 });

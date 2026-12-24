@@ -1,6 +1,6 @@
 # Movimento, transições e barra flutuante
 
-> **Status:** proposta aprovada em 24/12/2026. **Nada disto foi implementado** no código. [Voltar ao índice](README.md).
+> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 O protótipo animado existe apenas no [artifact](https://claude.ai/artifact/2sTR8dzW8htB1neq5pJzVQ) (página "Protótipo"); é simulação em CSS, não o app.
 

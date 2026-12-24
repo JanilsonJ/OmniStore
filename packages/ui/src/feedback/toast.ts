@@ -23,6 +23,10 @@ export const toast = {
     lastId += 1;
     publish({ ...options, id: lastId });
   },
+  /** Remove o toast atual, por exemplo quando a tela de origem deixa de existir. */
+  clear(): void {
+    publish(null);
+  },
 };
 
 /** Lado de leitura, usado só pelo FeedbackHost. */

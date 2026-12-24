@@ -59,9 +59,9 @@ As fases 0 a 3 e 5 foram concluídas no Android. As próximas etapas são:
 2. Servir os remotes como arquivos estáticos e testar o modo federado em release.
 3. Validar no iOS.
 
-## Plano de UI/UX e design system (ainda não implementado)
+## Plano de UI/UX e design system (em implementação)
 
-O redesenho do app está planejado e documentado em [docs/ui-ux/](docs/ui-ux/README.md): diagnóstico do app atual, design system próprio (`omni-ui`), mockups, barra de abas flutuante, transições e roteiro. A direção visual e as decisões principais foram definidas em 24/12/2026; **nada disso existe no código ainda**.
+O redesenho do app está planejado e documentado em [docs/ui-ux/](docs/ui-ux/README.md): diagnóstico do app atual, design system próprio (`omni-ui`), mockups, barra de abas flutuante, transições e roteiro. A direção visual e as decisões principais foram definidas em 24/12/2026. **No código existe só o que as provas de federação exigiram**: o pacote `@omnistore/ui` (tokens, `Text`, `Button`, `Icon` e toast), compartilhado entre host e remotes, e Reanimated, Gesture Handler e SVG. As telas continuam as antigas; a imagem abaixo é o desenho proposto, não o app. Veja o [progresso](docs/ui-ux/08-progresso.md).
 
 ![Telas propostas da Loja](docs/ui-ux/img/telas-loja.png)
 

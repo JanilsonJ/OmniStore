@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as Repack from '@callstack/repack';
 import { REMOTES } from './remotes.mjs';
+import { createReanimatedPlugin, getModuleRules } from './rules.mjs';
 import { createShared } from './shared.mjs';
 
 const projectRoot = path.resolve(
@@ -23,14 +24,10 @@ export function createRemoteConfig(key) {
     resolve: {
       ...Repack.getResolveOptions({ enablePackageExports: true }),
     },
-    module: {
-      rules: [
-        ...Repack.getJsTransformRules(),
-        ...Repack.getAssetTransformRules(),
-      ],
-    },
+    module: { rules: getModuleRules() },
     plugins: [
       new Repack.RepackPlugin(),
+      createReanimatedPlugin(),
       new Repack.plugins.ModuleFederationPluginV2({
         name,
         filename: `${name}.container.bundle`,

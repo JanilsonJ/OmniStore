@@ -40,13 +40,14 @@ Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupo
 - `src/modules/fidelidade`: extrato, cupons e navegação de Fidelidade.
 - `src/shared`: infraestrutura e tipos usados por mais de um domínio; evite transformá-lo em depósito de regras de negócio.
 
-## Plano de UI/UX (aprovado, não implementado)
+## Plano de UI/UX (aprovado; fases 0 e 1 implementadas)
 
 - Antes de mexer em tela, componente, tema, navegação ou animação, leia [docs/ui-ux/README.md](docs/ui-ux/README.md).
-- Em 24/12/2026 foram aprovadas a direção visual (cores, componentes, telas) e o plano de barra flutuante e movimento. Nada foi implementado; não descreva como existente.
+- Em 24/12/2026 foram aprovadas a direção visual (cores, componentes, telas) e o plano de barra flutuante e movimento. Só as fases 0 e 1 do roteiro foram implementadas; o resto não existe no código. Leia [docs/ui-ux/08-progresso.md](docs/ui-ux/08-progresso.md) antes de continuar.
 - As decisões estão registradas nesse índice: pacote local compartilhado, Reanimated, `react-native-svg` e, nas configurações, estilo da barra, comportamento ao rolar e desativação de animações. Cores em `docs/ui-ux/tokens/cores.json` e fonte Manrope. Padrão da barra: deslizante e fixa; desativar animação vale para o app inteiro.
 - Os componentes devem ser próprios, sem biblioteca de UI pronta. Cores, medidas e durações vêm dos tokens.
-- Reanimated, Worklets, Gesture Handler e `react-native-svg` foram escolhidos, mas não estão instalados. A primeira implementação é a prova descrita na Fase 1 do roteiro.
+- Reanimated 4.9.0, Worklets 0.15.0, Gesture Handler 3.5.2 e `react-native-svg` 15.16.2 estão instalados em versão exata. Os worklets são gerados pelo `babel.config.js` e a transformação precisa ser a mesma no host e em todos os remotes (`federation/config/rules.mjs`).
+- O `@omnistore/ui` fica em `packages/ui`, instalado por `file:` e declarado em `shared`. Ao mudar a API dele, suba a versão: o host usa a própria cópia mesmo quando o remote pede outra, e só avisa no console.
 
 ## Bibliotecas de estudo
 

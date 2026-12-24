@@ -7,7 +7,7 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 | Fase | Situação |
 | --- | --- |
 | 0. Linha de base | Concluída em 24/12/2026 |
-| 1. Provas de federação | Não iniciada |
+| 1. Provas de federação | Concluída em 24/12/2026; aguarda a conferência do autor |
 | 2 a 7 | Não iniciadas |
 
 ## Ambiente de referência
@@ -28,3 +28,48 @@ Registro para retomar o trabalho em outra sessão. O plano está no [roteiro](07
 - O app fecha quando o Android recria a tela (mudança de fonte).
 
 **Pendente:** as capturas claras de catálogo, produto, carrinho e Fidelidade não foram tiradas. Pelo código, o app força cores claras; a diferença esperada está nos diálogos e nos placeholders.
+
+## Fase 1: provas de federação
+
+**Feito:**
+
+- Pacote `@omnistore/ui` em `packages/ui`: tokens, `useTheme`, `Text`, `Button`, `Icon` e toast com `FeedbackHost`.
+- "Adicionar ao carrinho" usa o toast, com "Ver carrinho", no lugar do `Alert`.
+- Reanimated 4.9.0, Worklets 0.15.0, Gesture Handler 3.5.2, `react-native-svg` 15.16.2 e `@callstack/repack-plugin-reanimated` 5.5.1, em versão exata, declarados em `shared`.
+- Transformação única para host e remotes em `federation/config/rules.mjs`: `babel-swc-loader`, porque o `builtin:swc-loader` anterior não aplicava o plugin dos worklets.
+- Efeito de toque no cartão do catálogo (worklet escrito na Loja), arrasto que dispensa o toast e sonda `[Loja worklet]`, só em desenvolvimento.
+- Correção do fechamento do app na mudança de fonte (`RNScreensFragmentFactory` na `MainActivity`).
+
+**Resultado das provas no Note10+:**
+
+| Prova | Resultado | Captura |
+| --- | --- | --- |
+| Toast do remote **sem** `shared` | Produto entra no carrinho e nenhum toast aparece | [1](img/fase-1/1-sem-shared.jpg) |
+| Toast do remote **com** `shared` | Aparece no host; "Ver carrinho" abre o carrinho | [2](img/fase-1/2-com-shared-toast.jpg) |
+| Remote pede `@omnistore/ui` ^0.2.0 e o host tem 0.1.0 | Aviso de versão no console; o host usa a própria cópia; a chamada da API nova dá `TypeError` e a aba mostra "Loja indisponível", com o resto funcionando | [3](img/fase-1/3-versao-diferente.jpg) |
+| Worklet escrito na Loja, vinda do remote | `runtime=UI worklet=true`, em thread diferente da JavaScript; o código está no chunk do remote e não no bundle do host | [4](img/fase-1/4-worklet-press.jpg) |
+
+O experimento de versão usou um build temporário da Loja, desfeito depois.
+
+**O que a prova de versão ensina:** `singleton` com versão incompatível não impede o carregamento, só avisa. A falha aparece quando o remote usa o que o host não tem. O `ErrorBoundary` segurou porque o erro ocorreu durante a renderização do módulo; a mesma chamada dentro de um `onPress` não seria capturada por ele.
+
+**Também verificado:** `tsc`, `lint` e 3 testes; APK de debug nos modos local e federado; release no modo local (catálogo, efeito de toque e toast, sem servidor); SVG; arrasto longo dispensa o toast e arrasto curto não; mudança de fonte 0,9 → 1,3 → 0,9 com o app aberto, sem fechar; sair da conta remove o toast.
+
+**Revisão (subagente que não escreveu o código):** nenhum defeito grave. Corrigidos: toast com ação preso com leitor de tela (ganhou "Fechar" e é removido ao sair da conta), literais no `Button` e documentos desatualizados.
+
+**Não verificado:**
+
+- TalkBack: o anúncio do toast e o botão "Fechar".
+- Fluidez da entrada, da saída e do arrasto do toast, e o efeito de toque com o dedo.
+- Gesto escrito dentro de um remote: o arrasto testado é do `omni-ui`. Fica para a Fase 4.
+- iOS e modo federado em release.
+- `Button` no aparelho: é exportado, mas nenhuma tela o usa. Entra na Fase 2 junto com o tema das telas, porque as atuais são sempre claras.
+
+**Problemas e riscos em aberto:**
+
+- Reanimated 4.9.0 e Worklets 0.15.0 tinham um dia de publicados na instalação. Funcionaram, mas sem histórico de uso.
+- Gesture Handler 3.5.2 não declara suporte ao React Native 0.89. Compilou e o arrasto funcionou; o resto da API não foi testado.
+- `npm audit`: 4 vulnerabilidades (2 altas, 2 moderadas) no parser de CSS do `react-native-svg`, usado só em `react-native-svg/css`, que o app não importa. A correção sugerida rebaixa o SVG para a versão 10; não foi aplicada.
+- O toast ainda não usa as curvas de [movimento](05-movimento.md), e a posição dele assume a altura da barra atual.
+- `announceForAccessibility` consta como obsoleto no Android 16; conferir na Fase 7.
+- O `@omnistore/ui` está em 0.2.0. Em versões 0.x, `^` trava a minor: remote e host precisam subir juntos.

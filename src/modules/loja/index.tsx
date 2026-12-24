@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { LojaModuleProps } from '../../shared/types/modules';
+import { runWorkletProbe } from './dev/workletProbe';
 import { LojaNavigator } from './navigation/LojaNavigator';
 import { useCartStore } from './store/useCartStore';
 
@@ -11,6 +12,8 @@ export function LojaModule({ onCartCountChange }: LojaModuleProps) {
   useEffect(() => {
     onCartCountChange?.(totalCount);
   }, [totalCount, onCartCountChange]);
+
+  useEffect(runWorkletProbe, []);
 
   return <LojaNavigator />;
 }

@@ -3,7 +3,13 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../primitives/Text';
 import { useTheme } from '../theme/useTheme';
 import type { ColorToken, Colors } from '../tokens/colors';
-import { LayoutStyle, MIN_TOUCH_TARGET } from '../tokens/layout';
+import {
+  BORDER_WIDTH,
+  controlHeight,
+  LayoutStyle,
+  MIN_TOUCH_TARGET,
+  stateOpacity,
+} from '../tokens/layout';
 import { radius } from '../tokens/radius';
 import { space } from '../tokens/spacing';
 
@@ -101,15 +107,15 @@ const styles = StyleSheet.create({
   surface: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH,
     borderRadius: radius.lg,
     paddingVertical: space[2],
   },
   // minHeight, não height: com fonte grande o botão cresce em vez de cortar.
-  sm: { minHeight: 40, paddingHorizontal: space[3] },
-  md: { minHeight: 48, paddingHorizontal: space[4] },
-  lg: { minHeight: 56, paddingHorizontal: space[6] },
-  pressed: { opacity: 0.8 },
-  disabled: { opacity: 0.5 },
+  sm: { minHeight: controlHeight.sm, paddingHorizontal: space[3] },
+  md: { minHeight: controlHeight.md, paddingHorizontal: space[4] },
+  lg: { minHeight: controlHeight.lg, paddingHorizontal: space[6] },
+  pressed: { opacity: stateOpacity.pressed },
+  disabled: { opacity: stateOpacity.disabled },
   hidden: { opacity: 0 },
 });

@@ -82,7 +82,7 @@ O host deve continuar responsável pela inicialização nativa, navegação de t
 | 6 — Falhas e versionamento | Parcial: testado apenas remote fora do ar e recuperação |
 | 7 — Entrega e revisão | Não iniciada |
 
-O [plano de UI/UX](ui-ux/README.md), aprovado em 24/12/2026 e ainda não implementado, acrescenta experimentos de federação: um design system compartilhado, animações escritas dentro de um remote e novos `exposes`. Veja a [arquitetura proposta](ui-ux/06-arquitetura.md).
+O [plano de UI/UX](ui-ux/README.md), aprovado em 24/12/2026 (só as fases 0 e 1 implementadas), acrescenta experimentos de federação: um design system compartilhado, animações escritas dentro de um remote e novos `exposes`. Veja a [arquitetura proposta](ui-ux/06-arquitetura.md).
 
 ### Fase 0 — Baseline e mapa de dependências
 

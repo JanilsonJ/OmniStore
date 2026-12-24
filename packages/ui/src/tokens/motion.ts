@@ -7,3 +7,6 @@ export const motion = {
   hero: 360,
   celebrate: 600,
 } as const;
+
+/** Quanto um elemento encolhe enquanto está pressionado. */
+export const pressScale = 0.96;

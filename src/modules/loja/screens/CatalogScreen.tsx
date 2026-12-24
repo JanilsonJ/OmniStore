@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Image,
   StyleSheet,
   Text,
   TextInput,
@@ -10,6 +9,8 @@ import {
   View,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { Icon, space } from '@omnistore/ui';
+import { ProductCard } from '../components/ProductCard';
 import { LojaStackParamList } from '../navigation/LojaNavigator';
 import { useProductsQuery } from '../hooks/useProductsQuery';
 import { useCartStore } from '../store/useCartStore';
@@ -24,21 +25,8 @@ export function CatalogScreen({ navigation }: Props) {
     state.items.reduce((acc, item) => acc + item.quantity, 0),
   );
 
-  const renderProduct = ({ item }: { item: Product }) => (
-    <TouchableOpacity
-      style={styles.card}
-      onPress={() => navigation.navigate('ProductDetail', { product: item })}
-    >
-      <Image source={{ uri: item.thumbnail }} style={styles.thumbnail} />
-      <View style={styles.cardBody}>
-        <Text style={styles.category}>{item.category}</Text>
-        <Text style={styles.productTitle} numberOfLines={2}>
-          {item.title}
-        </Text>
-        <Text style={styles.price}>R$ {item.price.toFixed(2)}</Text>
-      </View>
-    </TouchableOpacity>
-  );
+  const openProduct = (product: Product) =>
+    navigation.navigate('ProductDetail', { product });
 
   return (
     <View style={styles.container}>
@@ -53,6 +41,8 @@ export function CatalogScreen({ navigation }: Props) {
           style={styles.cartButton}
           onPress={() => navigation.navigate('Cart')}
         >
+          {/* onHero é o único branco igual nos dois temas, e o botão é fixo. */}
+          <Icon name="cart" color="onHero" size="sm" />
           <Text style={styles.cartButtonText}>Carrinho ({totalItems})</Text>
         </TouchableOpacity>
       </View>
@@ -70,7 +60,9 @@ export function CatalogScreen({ navigation }: Props) {
         <FlatList
           data={data?.products || []}
           keyExtractor={(item) => String(item.id)}
-          renderItem={renderProduct}
+          renderItem={({ item }) => (
+            <ProductCard product={item} onPress={openProduct} />
+          )}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
             <Text style={styles.emptyText}>Nenhum produto encontrado.</Text>
@@ -100,6 +92,9 @@ const styles = StyleSheet.create({
     color: '#111827',
   },
   cartButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space[2],
     backgroundColor: '#2563EB',
     borderRadius: 8,
     paddingHorizontal: 14,
@@ -107,34 +102,6 @@ const styles = StyleSheet.create({
   },
   cartButtonText: { color: '#FFFFFF', fontWeight: '600', fontSize: 14 },
   listContent: { padding: 12, gap: 12 },
-  card: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: '#E5E7EB',
-  },
-  thumbnail: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-    backgroundColor: '#F3F4F6',
-  },
-  cardBody: { flex: 1, marginLeft: 12, justifyContent: 'center' },
-  category: {
-    fontSize: 11,
-    textTransform: 'uppercase',
-    color: '#6B7280',
-    fontWeight: '600',
-  },
-  productTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#111827',
-    marginVertical: 4,
-  },
-  price: { fontSize: 16, fontWeight: 'bold', color: '#059669' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   errorText: { color: '#DC2626', marginBottom: 12 },
   retryButton: {

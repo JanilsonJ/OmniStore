@@ -1,6 +1,6 @@
 # Roteiro, riscos e decisões
 
-> **Status:** proposta aprovada em 24/12/2026. **Nada disto foi implementado** no código. [Voltar ao índice](README.md).
+> **Status:** proposta aprovada em 24/12/2026. No código existe só o que a Fase 1 do roteiro exigiu; veja o [progresso](08-progresso.md). [Voltar ao índice](README.md).
 
 Cada fase termina com o app rodando nos modos local e federado, e com tsc, lint e testes passando. Os tamanhos são relativos (P, M, G), não prazos.
 
@@ -101,4 +101,4 @@ Também definido:
 - [Mercado Pago: mudanças no Meli+](https://www.mercadopago.com.br/blog/meli-o-que-mudou-no-programa-de-recompensas-do-mercado-pago)
 - [Telecom Paris: padrões enganosos no Temu](https://quantux.telecom-paris.fr/2026/02/14/e/)
 
-Versões conferidas em node_modules em 24/12/2026: React Native 0.89.0, React 19.3.0, Re.Pack 5.5.1, Rspack 1.7.12, TanStack Query 5.108.7, Zustand 5.1.0. react-native-svg, Reanimated, Worklets e Gesture Handler: consultados no npm, não instalados.
+Versões conferidas em node_modules em 24/12/2026: React Native 0.89.0, React 19.3.0, Re.Pack 5.5.1, Rspack 1.7.12, TanStack Query 5.108.7, Zustand 5.1.0. react-native-svg, Reanimated, Worklets e Gesture Handler foram instalados na Fase 1; as versões estão no [progresso](08-progresso.md#fase-1-provas-de-federação).
