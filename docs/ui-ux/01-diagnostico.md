@@ -2,7 +2,7 @@
 
 > **Status:** proposta aprovada em 24/12/2026. **Nada disto foi implementado** no código. [Voltar ao índice](README.md).
 
-Análise do código no commit `a4430b8`. Itens marcados como "provável" ainda precisam ser confirmados no aparelho.
+Análise do código no commit `a4430b8`. Os itens que dependiam do aparelho foram testados em 24/12/2026 num Galaxy Note10+ (Android 12), em modo local e build de desenvolvimento. As capturas estão em [`img/linha-de-base/`](img/linha-de-base/).
 
 Leitura completa de src/, App.tsx e da configuração nativa. A gravidade considera o efeito para quem usa o app, não o esforço de corrigir.
 
@@ -28,8 +28,10 @@ Leitura completa de src/, App.tsx e da configuração nativa. A gravidade consid
 | Sem rótulos para leitor de tela | Alta | Nenhum accessibilityLabel ou accessibilityRole em src/<br>confirmado no código | TalkBack lê "menos" e "mais" sem dizer do quê; emojis viram nome de aba | Rótulo obrigatório no tipo do componente |
 | Teclado atrapalha | Média | RegisterScreen.tsx:37: ScrollView sem keyboardShouldPersistTaps; sem KeyboardAvoidingView, "próximo" ou mostrar senha<br>confirmado no código | O primeiro toque no botão só fecha o teclado | Componente Screen cuida de teclado e foco |
 | Validação muda | Média | LoginScreen.tsx:23 e RegisterScreen.tsx:26: return silencioso<br>confirmado no código | O botão parece quebrado | Erro junto ao campo, dizendo como corrigir |
-| Áreas seguras ignoradas | Média | Edge-to-edge ligado e nenhum uso de insets; Login e Cadastro sem header<br>provável: testar | Conteúdo sob a barra de status ou de gestos | Screen aplica insets |
-| Login cortado em paisagem | Média | LoginScreen não rola e o Android não trava a orientação<br>provável: testar | Botão inalcançável com o aparelho deitado | Screen rolável |
+| Áreas seguras ignoradas | Média | Edge-to-edge ligado e nenhum uso de insets; Login e Cadastro sem header<br>**confirmado no aparelho** (paisagem) | A barra de navegação cobre a ponta direita dos campos, dos botões e do "Carrinho" | Screen aplica insets |
+| Login cortado em paisagem | **Alta** com fonte grande | LoginScreen não rola<br>**confirmado no aparelho**: cabe com fonte 0,9; com 1,3 o título sobe sob a barra de status e o link "Cadastre-se" fica cortado; com 2,0 título e link somem e o botão de teste é cortado | Não dá para chegar ao cadastro com fonte grande em paisagem | Screen rolável, com insets |
+| Placeholders invisíveis no tema escuro | **Alta** | TextInput sem cor de placeholder nem rótulo, sobre fundo claro fixo<br>**confirmado no aparelho** ([Cadastro](img/linha-de-base/escuro-cadastro.jpg)) | Com o app aberto já no tema escuro, os campos de Login e Cadastro ficam sem nenhuma identificação; o placeholder da busca quase some | TextField com rótulo fixo e cores do tema |
+| App fecha ao mudar a fonte | **Alta** | MainActivity não registra a `RNScreensFragmentFactory` pedida pelo README do react-native-screens 4.31.0<br>**confirmado no aparelho** (logcat: "Screen fragments should never be restored") | Mudar o tamanho da fonte com o app em segundo plano derruba o app ao voltar | Corrigir no APK da Fase 1 |
 | Preço em formato errado | Média | toFixed(2) em 6 pontos: "R$ 9.99"<br>confirmado no código | Em pt-BR o certo é "R$ 9,99" | formatMoney() único |
 | Ícones em emoji | Baixa | MainTabNavigator.tsx:21<br>confirmado no código | Desenho muda por aparelho; não aceita cor | Conjunto próprio de ícones |
 | Sem tema escuro nem tokens | Média | App.tsx força dark-content; 17 TouchableOpacity com estilo próprio<br>confirmado no código | Toda mudança visual é feita tela a tela | omni-ui |

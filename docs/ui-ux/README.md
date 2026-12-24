@@ -22,6 +22,7 @@ O objetivo principal do projeto continua sendo estudar Module Federation. Este p
 | [05 — Movimento](05-movimento.md) | Durações, molas, mapa de transições, barra flutuante e movimento reduzido |
 | [06 — Arquitetura](06-arquitetura.md) | omni-ui e Reanimated na federação, contratos e organização do código |
 | [07 — Roteiro](07-roteiro.md) | Fases, testes, riscos, decisões e fontes |
+| [08 — Progresso](08-progresso.md) | O que foi feito, verificado e o que falta |
 
 Dados reaproveitáveis: [`tokens/cores.json`](tokens/cores.json) (temas claro e escuro) e [`tokens/icones.json`](tokens/icones.json) (desenhos SVG em grade de 24).
 
