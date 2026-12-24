@@ -16,20 +16,35 @@ O app usa a API pública DummyJSON e dados locais para simular fluxos. Não é u
 ## Estado atual
 
 - **Bundler:** Re.Pack 5 com Rspack está configurado.
-- **Module Federation:** ainda não implementado. Loja e Fidelidade são atualmente módulos locais incluídos no bundle do app; ainda não são remotes.
+- **Module Federation:** Loja e Fidelidade são remotes MF2, cada um com o próprio build, carregados pelo host em runtime. Validado em um aparelho Android em modo de desenvolvimento; iOS e distribuição em produção não foram testados.
 - **Host:** autenticação, composição do app e navegação principal em `src/host`.
 - **Loja:** catálogo e busca DummyJSON, detalhe do produto, carrinho local e navegação em `src/modules/loja`.
 - **Fidelidade:** histórico consultado na DummyJSON, cupons e resgates locais em `src/modules/fidelidade`.
 - **Estado remoto:** TanStack Query está instalado e usado nos fluxos remotos.
 - **Estado de cliente:** Zustand está instalado e usado para sessão, carrinho e estado local de fidelidade.
 
-O fato de Re.Pack estar configurado não significa que exista Federation: a configuração atual ainda não declara módulos expostos/remotes nem faz carregamento federado em runtime.
+O mesmo host roda de dois modos, escolhidos por `OMNISTORE_MODE`:
+
+| Modo | De onde vêm Loja e Fidelidade | Uso |
+|---|---|---|
+| `local` (padrão) | Do bundle do host, sem Federation | `npm start` e bundle de release |
+| `federated` | De remotes carregados em runtime | `npm run federation:host` |
+
+```mermaid
+flowchart LR
+  Host[Host :8081<br/>sessão, abas, QueryClient] -->|mf-manifest.json| Loja[omnistore_loja :9002]
+  Host -->|mf-manifest.json| Fidelidade[omnistore_fidelidade :9003]
+  Host -->|mf-manifest.json| Demo[omnistore_demo_remote :9001]
+```
 
 ## Organização do código
 
 - `src/host`: autenticação, sessão, provedores globais e navegação/composição do app.
 - `src/modules/loja`: telas, navegação, serviços, consultas, tipos e store da Loja.
 - `src/modules/fidelidade`: telas, navegação, serviços, consultas, tipos e store de Fidelidade.
+- `src/host/domains`: escolhe entre os domínios locais e os federados (alias `host-domains`).
+- `src/host/federation`: carregamento de remotes, com espera, falha isolada e nova tentativa.
+- `federation`: configuração dos remotes, portas e dependências compartilhadas.
 - `src/shared`: utilitários e contratos realmente compartilhados; regras específicas permanecem nos domínios.
 
 ## Direção de estudo
@@ -38,14 +53,11 @@ O planejamento detalhado, com fases, decisões abertas, critérios de conclusão
 
 As versões das dependências e as regras para escolher documentação/snippets compatíveis estão registradas nesse plano. Em conversas futuras, confira primeiro as versões efetivamente instaladas e use documentação da mesma major; exemplos de outra major devem ser identificados e validados antes de qualquer mudança.
 
-1. Definir as entradas públicas e contratos entre o host e cada domínio.
-2. Federar a Loja primeiro como remote, entendendo exposição, resolução, carregamento em runtime e dependências compartilhadas.
-3. Avaliar como contexto global, especialmente a sessão e o `QueryClientProvider`, é disponibilizado aos remotes sem duplicar instâncias.
-4. Federar Fidelidade como segundo remote e comparar os limites/configurações com a Loja.
-5. Exercitar cenários de carregamento e falha e registrar o que pertence ao host, ao remote e ao runtime.
-6. Ao longo das etapas, justificar o papel de Zustand e TanStack Query: estado de cliente compartilhado/persistido em Zustand; dados remotos e cache em TanStack Query.
+As fases 0 a 3 e 5 foram concluídas no Android. As próximas etapas são:
 
-Esta sequência é um plano; não descreve implementação já concluída. Re.Pack/Federation, Zustand e TanStack Query são objetivos de estudo explícitos do projeto, não funcionalidades que precisam justificar adoção comercial.
+1. Testar versões incompatíveis de dependências compartilhadas e exports ausentes no aparelho.
+2. Servir os remotes como arquivos estáticos e testar o modo federado em release.
+3. Validar no iOS.
 
 ## Conceitos de estado no projeto
 
@@ -57,7 +69,7 @@ Esta sequência é um plano; não descreve implementação já concluída. Re.Pa
 
 ## React Native e Module Federation
 
-Module Federation permite que builds separados exponham módulos que outro build pode carregar em runtime. No OmniStore, o app nativo instalado será o host e os módulos de domínio serão candidatos a remotes JavaScript.
+Module Federation permite que builds separados exponham módulos que outro build pode carregar em runtime. No OmniStore, o app nativo instalado é o host, e Loja e Fidelidade são remotes JavaScript.
 
 Em React Native, Federation não instala código nativo depois que o app foi publicado. As bibliotecas nativas requeridas pelos remotes precisam estar disponíveis no binário do host. React e React Native também precisam manter versões e instâncias compatíveis entre os builds.
 
@@ -99,7 +111,22 @@ npm run android
 
 O script `android` não inicia um servidor junto com a instalação; deixe `npm start` ativo em outro terminal. No iOS, use `npm run ios`. Após instalar ou alterar dependências nativas, instale os pods em macOS com `cd ios && pod install`.
 
-Os comandos acima descrevem a execução atual do app local. Quando os remotes forem implementados, documentaremos os comandos e servidores adicionais necessários para executar host e remotes.
+### Modo federado (Android)
+
+Com o app instalado e o aparelho ou emulador conectado, abra um terminal para cada comando:
+
+```sh
+npm run federation:loja        # porta 9002
+npm run federation:fidelidade  # porta 9003
+npm run federation:demo        # porta 9001 (opcional)
+npm run federation:host        # porta 8081; também executa o adb reverse
+```
+
+Depois, abra ou recarregue o app. Para ver a falha isolada, encerre o servidor da Loja, reabra o app e entre na aba: só ela fica indisponível, e "Tentar novamente" a recupera quando o servidor volta. Em desenvolvimento, o LogBox aparece por cima e pode ser fechado.
+
+Para usar a rede local em vez de `adb reverse`, defina `OMNISTORE_REMOTE_HOST` com o IP do computador em todos os terminais. Isso expõe os servidores na rede e não foi testado.
+
+Os builds de cada parte são gerados com `npm run federation:build:host`, `:loja`, `:fidelidade` e `:demo`. Os scripts `federation:*` usam PowerShell.
 
 ## Verificações
 

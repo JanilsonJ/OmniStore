@@ -8,6 +8,8 @@ O projeto não precisa justificar essas tecnologias por uma necessidade comercia
 
 ## Estado de partida verificado
 
+> Fotografia de 17/12/2026, antes da Federation. O estado atual está em "Resultados no aparelho", na Fase 2.
+
 - Versões efetivas verificadas no ambiente em 17 de dezembro de 2026: React Native `0.89.0`, React `19.3.0`, Re.Pack `5.5.1`, Rspack `1.7.12`, TanStack Query `5.108.7` e Zustand `5.1.0`. O `package.json` declara, respectivamente, `0.89.0`, `19.3.0`, `^5.5.1`, `^1.7.12`, `^5.108.7` e `^5.1.0`; TypeScript está declarado como `^6.0.3`. A versão declarada não substitui a versão efetivamente instalada/lockada.
 - `rspack.config.mjs` usa `Repack.defineRspackConfig`, `RepackPlugin` e o loader SWC do Re.Pack.
 - `index.js` registra diretamente `App`; não há bootstrap/resolução de scripts remotos.
@@ -67,6 +69,19 @@ O host deve continuar responsável pela inicialização nativa, navegação de t
 
 ## Plano incremental
 
+### Situação das fases (24/12/2026)
+
+| Fase | Situação |
+|---|---|
+| 0 — Baseline | Concluída, em [ETAPA-0-MODULE-FEDERATION.md](ETAPA-0-MODULE-FEDERATION.md) |
+| 1 — Contratos | Concluída |
+| 2 — Prova mínima | Concluída no Android |
+| 3 — Loja remota | Concluída no Android |
+| 4 — Dependências compartilhadas | Parcial: falta testar versões incompatíveis |
+| 5 — Fidelidade remota | Concluída no Android |
+| 6 — Falhas e versionamento | Parcial: testado apenas remote fora do ar e recuperação |
+| 7 — Entrega e revisão | Não iniciada |
+
 ### Fase 0 — Baseline e mapa de dependências
 
 **Estudar:** diferença entre organização por domínio e federação; pipeline atual de Re.Pack; versões e dependências nativas.
@@ -83,6 +98,8 @@ O host deve continuar responsável pela inicialização nativa, navegação de t
 
 **Decisão a registrar:** quais valores de sessão são necessários por domínio e como o evento do badge da Loja é representado no contrato. Não compartilhar store do host por import direto no remote.
 
+**Decisão (24/12/2026):** a Loja recebe só `onCartCountChange`, e a Fidelidade, só `userId`. O `accessToken` saiu do contrato porque nenhum domínio o usava. Os tipos ficam em `src/shared/types/modules.ts`.
+
 **Concluído quando:** a integração local ainda funciona usando somente as entradas públicas e contratos identificados.
 
 ### Fase 2 — Prova mínima do plugin V2 em ambiente controlado
@@ -94,6 +111,36 @@ O host deve continuar responsável pela inicialização nativa, navegação de t
 Configurar um remote experimental pequeno (pode ser uma tela simples ou a própria entrada da Loja) e um host de laboratório, sem migrar os dois fluxos simultaneamente. Usar nomes únicos de container e `output.uniqueName` conforme a recomendação do plugin. Entender o formato de endereço/manifests para Android emulator, iOS simulator e aparelho físico: `localhost` no computador nem sempre é acessível como localhost pelo dispositivo.
 
 **Concluído quando:** um host de laboratório carrega um componente realmente produzido por outro build e o log/configuração permite rastrear de onde veio.
+
+#### Resultados no aparelho (24/12/2026)
+
+Validado em um Android 12 (arm64) via USB, com Re.Pack `5.5.1`, Rspack `1.7.12` e `@module-federation/enhanced` e `runtime` `2.9.7`. Documentação consultada na mesma data: página do `ModuleFederationPluginV2` 5.x. As fases 3 e 5 foram feitas na sequência.
+
+A prova de 17/12 compilava, mas não abria. Causas encontradas:
+
+| Sintoma | Causa | Correção |
+|---|---|---|
+| `undefined cannot be used as a constructor` ao abrir | Em desenvolvimento, o `dts` do `enhanced` injeta um plugin que usa `WebSocket` antes de o React Native criá-lo | `dts: false` |
+| `RUNTIME-006` em `@tanstack/react-query` | Pacotes compartilhados sem `eager`, com `index.js` importando o `App` de forma síncrona | `eager: true` no host |
+| `RUNTIME-006` em `@react-navigation/native`, mesmo com `eager` | O `package.json` interno do pacote não tem versão, e o Rspack deixa de fornecê-lo, só com um aviso | Informar `version` em `shared` |
+| Manifest responde 404 | O dev server publica por plataforma | URL com `/android/mf-manifest.json` |
+| Com o remote fora do ar, `import()` entrega um módulo vazio | O `guardedRequire` do Re.Pack reporta o erro como fatal em vez de rejeitar a promessa. Pela leitura do runtime, o erro também fica em cache e impediria nova tentativa (não testado) | `loadRemote()` de `@module-federation/runtime` |
+
+Também foi corrigido, sem sintoma isolado: declarar `shared` substitui os padrões do plugin, e React e React Native tinham ficado de fora no host.
+
+| Verificação no aparelho | Resultado |
+|---|---|
+| Demo, Loja e Fidelidade renderizam a partir dos próprios servidores | Passou |
+| Consultas dos remotes usam o `QueryClientProvider` do host | Passou |
+| Contador do carrinho chega ao host por callback | Passou |
+| Carrinho persiste no MMKV após reabrir o app | Passou |
+| Loja fora do ar: só a aba dela falha | Passou |
+| "Tentar novamente" recupera a Loja sem reabrir o app | Passou |
+| Modo local, sem remotes | Passou |
+
+**Não validado:** iOS, modo federado em release, acesso pela rede local e versões incompatíveis de dependências compartilhadas. O caso de export ausente foi coberto só por teste automatizado.
+
+**Limite conhecido:** o contador da aba Loja só aparece depois que ela é aberta, porque o carrinho pertence ao domínio, que é montado sob demanda. O modo local se comporta igual.
 
 ### Fase 3 — Loja como primeiro remote
 
@@ -149,15 +196,15 @@ Documentar arquitetura final, comandos por terminal, portas/endpoints por plataf
 
 | Tema | Recomendação inicial | Estado |
 |---|---|---|
-| Versão do plugin | Re.Pack `ModuleFederationPluginV2`, conforme docs atuais 5.x; confirmar compatibilidade com 5.5.x instalada. | Validar antes da implementação |
-| Primeiro remote | Loja, por ter entrada e fluxo autocontidos. | Proposta deste plano |
-| Segundo remote | Fidelidade após validar o primeiro. | Proposta deste plano |
+| Versão do plugin | Re.Pack `ModuleFederationPluginV2`, conforme docs atuais 5.x; confirmar compatibilidade com 5.5.x instalada. | Validado com 5.5.1 |
+| Primeiro remote | Loja, por ter entrada e fluxo autocontidos. | Implementado |
+| Segundo remote | Fidelidade após validar o primeiro. | Implementado |
 | Host ownership | Sessão, navegação de topo, providers globais e carregador. | Baseado no código atual |
-| Navegação interna | Mantida no domínio; host controla abas. | Hipótese para validar |
-| TanStack Query | Um cache/provider no host como baseline; compartilhar pacote/contexto adequadamente em v5. | Validar runtime real |
+| Navegação interna | Mantida no domínio; host controla abas. | Validado no Android |
+| TanStack Query | Um cache/provider no host como baseline; compartilhar pacote/contexto adequadamente em v5. | Validado no Android |
 | Zustand | Store de sessão no host; stores de carrinho e fidelidade nos respectivos domínios. | Baseline por ownership |
 | Dependências nativas | Todas as exigidas pelos remotes incluídas no binário host. | Restrição mobile |
-| Resolução do remote | Começar com URL de desenvolvimento conhecida; depois comparar resolução dinâmica/runtime. | Escolher durante PoC |
+| Resolução do remote | Começar com URL de desenvolvimento conhecida; depois comparar resolução dinâmica/runtime. | URLs fixas na configuração, com carregamento por `loadRemote`; registro dinâmico de remotes ainda não estudado |
 | Publicação/OTA | Fora do escopo inicial; estudar depois que os dois remotes locais funcionarem. | Adiado, não descartado |
 
 ## Critérios de sucesso do estudo
@@ -185,11 +232,12 @@ Esses assuntos podem virar etapas futuras de estudo. Não devem ser confundidos 
 Fontes consultadas em 17 de dezembro de 2026. Versões efetivas verificadas na mesma data: Re.Pack 5.5.1, Rspack 1.7.12, React Native 0.89.0, React 19.3.0, TanStack Query 5.108.7 e Zustand 5.1.0. Para cada implementação, revalidar documentação e compatibilidade com as versões efetivamente instaladas; a documentação `latest` pode avançar. Os pontos descritos como “documentação atual” são orientação para investigação, não prova de que todo default da página `latest` exista em Re.Pack 5.5.1.
 
 1. [Re.Pack 5 API: ModuleFederationPluginV2](https://re-pack.dev/api/plugins/module-federation-v2) — plugin V2, dependências, defaults mobile, manifest e exemplos host/remote.
-2. [Índice da documentação atual do Re.Pack](https://re-pack.dev/api) — confirma versões documentadas e APIs do runtime.
-3. [Tutorial Callstack: Super App com Re.Pack 5](https://www.callstack.com/blog/step-by-step-guide-to-super-app-development) — processo host/mini app e ressalvas sobre produção e binário nativo.
-4. [Callstack: quando Module Federation mobile vale a complexidade](https://www.callstack.com/blog/mobile-module-federation-with-re-pack-when-runtime-delivery-is-worth-the-complexity) — fronteira host/remote e seleção de problema adequado.
-5. [TanStack Query v5: React Native](https://tanstack.com/query/latest/docs/framework/react/react-native) — integração, AppState, rede e foco de tela.
-6. [TanStack Query v5: migração](https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-v5) — remoção de `contextSharing` e alternativas de `queryClient`.
-7. [TanStack Query: QueryClientProvider](https://tanstack.com/query/latest/docs/framework/react/reference/functions/QueryClientProvider) — provider conecta um client ao contexto da árvore.
-8. [Zustand: persist middleware](https://zustand.docs.pmnd.rs/reference/middlewares/persist) — persistência, storage, chaves e hidratação.
-9. [Module Federation: documentação oficial](https://module-federation.io/) — conceitos e referência geral do MF2; aplicar exemplos filtrando particularidades do React Native/Re.Pack.
+2. [Re.Pack 5 API: start](https://re-pack.dev/api/cli/start) e [bundle](https://re-pack.dev/api/cli/bundle) — portas, configuração e flags dos comandos de desenvolvimento/build.
+3. [Índice da documentação atual do Re.Pack](https://re-pack.dev/api) — confirma versões documentadas e APIs do runtime.
+4. [Tutorial Callstack: Super App com Re.Pack 5](https://www.callstack.com/blog/step-by-step-guide-to-super-app-development) — processo host/mini app e ressalvas sobre produção e binário nativo.
+5. [Callstack: quando Module Federation mobile vale a complexidade](https://www.callstack.com/blog/mobile-module-federation-with-re-pack-when-runtime-delivery-is-worth-the-complexity) — fronteira host/remote e seleção de problema adequado.
+6. [TanStack Query v5: React Native](https://tanstack.com/query/latest/docs/framework/react/react-native) — integração, AppState, rede e foco de tela.
+7. [TanStack Query v5: migração](https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-v5) — remoção de `contextSharing` e alternativas de `queryClient`.
+8. [TanStack Query: QueryClientProvider](https://tanstack.com/query/latest/docs/framework/react/reference/functions/QueryClientProvider) — provider conecta um client ao contexto da árvore.
+9. [Zustand: persist middleware](https://zustand.docs.pmnd.rs/reference/middlewares/persist) — persistência, storage, chaves e hidratação.
+10. [Module Federation: documentação oficial](https://module-federation.io/) — conceitos e referência geral do MF2; aplicar exemplos filtrando particularidades do React Native/Re.Pack.

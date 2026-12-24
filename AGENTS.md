@@ -1,16 +1,17 @@
 # Contexto e objetivo do projeto
 
-OmniStore é um projeto pessoal de estudo e portfólio em React Native e TypeScript. Seu objetivo arquitetural prioritário é aprender, implementar e explicar **Module Federation em aplicações React Native com Re.Pack 5/Rspack**, usando a Loja e a Fidelidade existentes como domínios candidatos a remotes de um Super App.
+OmniStore é um projeto pessoal de estudo e portfólio em React Native e TypeScript. Seu objetivo arquitetural prioritário é aprender, implementar e explicar **Module Federation em aplicações React Native com Re.Pack 5/Rspack**, usando a Loja e a Fidelidade como remotes de um Super App.
 
 Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupons, autenticação e dados da DummyJSON servem para exercitar fluxos técnicos. Não desvie o trabalho para avisos de produto, persistência real ou correções de negócio demonstrativo, a menos que isso bloqueie diretamente o estudo técnico solicitado.
 
 ## Estado arquitetural confirmado
 
 - Re.Pack 5 com Rspack está configurado como bundler em `rspack.config.mjs`.
-- A aplicação está organizada como monólito por domínios: `src/host`, `src/modules/loja` e `src/modules/fidelidade`.
-- O host importa Loja e Fidelidade localmente e as compõe nas abas.
-- **Module Federation ainda não está implementado.** Não descreva os domínios como remotes até que existam builds separados, exposição de módulos e carregamento federado em runtime.
-- O objetivo planejado é estudar a separação da Loja e da Fidelidade como remotes carregados pelo host. Isso é uma meta de estudo autorizada, não uma ideia remota que deva ser evitada por falta de necessidade comercial.
+- O código está organizado por domínios em um único repositório: `src/host`, `src/modules/loja` e `src/modules/fidelidade`.
+- O host importa os domínios de `host-domains`, um alias que aponta para `src/host/domains/local.tsx` (padrão) ou `federated.tsx` (`OMNISTORE_MODE=federated`).
+- **Module Federation 2 está implementado para desenvolvimento no Android**, com `ModuleFederationPluginV2` e três remotes: `omnistore_loja`, `omnistore_fidelidade` e `omnistore_demo_remote`. iOS, release federado e distribuição não foram validados; não os descreva como prontos.
+- Remotes, portas e dependências compartilhadas ficam em `federation/config`. Carregue remotes com `loadRemoteModule`, não com `import('remote/Module')`; o motivo está no plano de estudo.
+- A separação da Loja e da Fidelidade em remotes é uma meta de estudo autorizada, não uma ideia a ser evitada por falta de necessidade comercial.
 - Detalhes da arquitetura futura que ainda não foram decididos devem ser apresentados como opções ou decisões pendentes, nunca como fatos já estabelecidos.
 
 ## Orientação para mudanças e explicações
