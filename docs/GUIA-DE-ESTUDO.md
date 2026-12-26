@@ -88,6 +88,16 @@ Pense em um shopping: a base é o prédio, e cada parte é uma loja.
 
 **Em uma frase:** publicar um remote é trocar arquivos no servidor; o app pega a versão nova ao abrir.
 
+## 8. CI (integração contínua)
+
+- **O que é:** uma máquina do GitHub que confere o projeto a cada envio de código.
+- **Problema que resolve:** enviar algo quebrado por esquecer de testar, ou algo que só funciona no seu computador.
+- **No OmniStore:** `.github/workflows/ci.yml` instala as dependências (`npm ci`, exatamente as versões do `package-lock.json`) e roda lint, tipos e testes, em cada push na `main` e em cada pull request.
+- **Como ver:** na aba **Actions** do repositório no GitHub.
+- **Limite:** não gera o app nem os remotes e não abre nada no celular. Pode passar com uma tela quebrada ou um remote que não carrega.
+
+**Em uma frase:** a CI roda suas verificações sozinha, mas só as que você mandar.
+
 ## O que este projeto ainda não tem
 
 Saber o que falta também faz parte do estudo. Uma publicação real precisaria de:
@@ -95,7 +105,7 @@ Saber o que falta também faz parte do estudo. Uma publicação real precisaria 
 - **Assinatura dos remotes:** hoje o app executa o que o endereço responder.
 - **Versões publicadas em pastas separadas,** para voltar atrás quando algo quebrar.
 - **Reserva para quando o servidor cair:** hoje a parte fica indisponível.
-- **Automação (CI):** testes e build rodando a cada envio.
+- **Build na CI:** gerar os remotes a cada envio.
 - **Teste de ponta a ponta** e validação no iOS.
 
 A ordem para resolver isso está no [plano de desenvolvimento e estudo](PLANO-DE-DESENVOLVIMENTO-E-ESTUDO.md).
