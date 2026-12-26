@@ -33,6 +33,15 @@ Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupo
 - Não invente benefícios ou garantias. Diferencie o que a Federation resolve (builds e carregamento federados em runtime) do que não resolve automaticamente (contratos, ownership, compatibilidade, distribuição, segurança e capacidades nativas).
 - Ao revisar documentação, mantenha coerência entre este arquivo e o README: identifique claramente o que já existe e o que é plano futuro.
 
+## Como explicar os temas de estudo
+
+Quem estuda aqui domina React Native e o básico de CLI, mas nunca trabalhou com arquitetura de app grande. Ao criar, alterar ou ajustar algo ligado a um tema de estudo (Federation, Re.Pack, dependências compartilhadas, contratos, release, TanStack Query, Zustand e afins):
+
+- Explique na resposta e registre em [docs/GUIA-DE-ESTUDO.md](docs/GUIA-DE-ESTUDO.md), na mesma mudança.
+- Siga a ordem: o que é, que problema resolve, onde está no código, como ver funcionando e onde falha. Termine com "Em uma frase". Omita o item que não se aplica.
+- Use linguagem simples, defina o termo técnico na primeira vez e use analogia só quando encurtar a explicação. Não ensine React Native básico.
+- Sem enrolação e sem repetição. Só afirme o que foi conferido no código ou no aparelho; marque o que é suposição.
+
 ## Organização atual
 
 - `src/host`: autenticação, composição do app e navegação principal.

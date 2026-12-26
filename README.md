@@ -51,6 +51,8 @@ flowchart LR
 
 ## Direção de estudo
 
+Para entender a arquitetura em linguagem simples, comece pelo [guia de estudo](docs/GUIA-DE-ESTUDO.md).
+
 O planejamento detalhado, com fases, decisões abertas, critérios de conclusão e referências, está em [docs/PLANO-ESTUDO-MODULE-FEDERATION.md](docs/PLANO-ESTUDO-MODULE-FEDERATION.md).
 
 As versões das dependências e as regras para escolher documentação/snippets compatíveis estão registradas nesse plano. Em conversas futuras, confira primeiro as versões efetivamente instaladas e use documentação da mesma major; exemplos de outra major devem ser identificados e validados antes de qualquer mudança.
