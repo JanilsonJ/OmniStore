@@ -182,7 +182,7 @@ O autor avisou que não estaria disponível e pediu para seguir tomando as decis
 
 ## O que falta validar
 
-Nada daqui foi verificado. Os itens que dependem de uma pessoa vêm com o roteiro. No [plano](../PLANO.md), é a etapa 6.
+Nada daqui foi verificado. Os itens que dependem de uma pessoa vêm com o roteiro.
 
 **Com o aparelho na mão**
 

@@ -82,7 +82,7 @@ O host deve continuar responsável pela inicialização nativa, navegação de t
 | 6 — Falhas e versionamento | Parcial: remote fora do ar, recuperação e troca de versão sem reinstalar |
 | 7 — Entrega e revisão | Parcial: release federado testado; falta o documento final |
 
-A ordem do que falta, incluindo o que é de fora da Federation, está no [plano](PLANO.md). Este documento continua como referência das fases, decisões e resultados.
+A visão do projeto inteiro está no [plano de desenvolvimento e estudo](PLANO-DE-DESENVOLVIMENTO-E-ESTUDO.md). Este documento é a referência das fases, decisões e resultados da Federation.
 
 #### Release federado no aparelho (25/12/2026)
 
