@@ -194,7 +194,7 @@ Nada daqui foi verificado. Os itens que dependem de uma pessoa vêm com o roteir
 **Sem validação em nenhum ambiente**
 
 - iOS.
-- Release federado e remotes servidos como arquivos estáticos.
+- No release federado (testado em 25/12/2026, ver o [plano de Federation](../PLANO-ESTUDO-MODULE-FEDERATION.md)): fluidez, desempenho e tempo de abertura.
 - Telas de 360 dp de largura, tablet e dobrável.
 - Remote publicado antes destas mudanças rodando no host novo.
 - Versões incompatíveis de dependências compartilhadas além do caso da Fase 1.

@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      O release bloqueia HTTP. No teste do modo federado, os remotes são
+      servidos pelo computador e alcançados por `adb reverse`, então só o
+      localhost é liberado.
+    -->
+    <application android:networkSecurityConfig="@xml/network_security_config" />
+</manifest>

@@ -79,8 +79,31 @@ O host deve continuar responsável pela inicialização nativa, navegação de t
 | 3 — Loja remota | Concluída no Android |
 | 4 — Dependências compartilhadas | Parcial: falta testar versões incompatíveis |
 | 5 — Fidelidade remota | Concluída no Android |
-| 6 — Falhas e versionamento | Parcial: testado apenas remote fora do ar e recuperação |
-| 7 — Entrega e revisão | Não iniciada |
+| 6 — Falhas e versionamento | Parcial: remote fora do ar, recuperação e troca de versão sem reinstalar |
+| 7 — Entrega e revisão | Parcial: release federado testado; falta o documento final |
+
+#### Release federado no aparelho (25/12/2026)
+
+Host em release (Hermes), Loja e Fidelidade gerados com `--dev false` e servidos como arquivos estáticos pelo computador, via `adb reverse`, no Galaxy Note10+. Re.Pack `5.5.1`, Rspack `1.7.12`. Os comandos estão no [README](../README.md).
+
+| Verificação | Resultado |
+|---|---|
+| Início, Loja e Fidelidade carregam dos arquivos estáticos | Passou |
+| Toast da Loja aparece no host | Passou |
+| Cupom vai da Fidelidade para a Loja pelo host | Passou |
+| Versão nova só da Loja aparece ao reabrir o app, sem reinstalar | Passou |
+| Servidor desligado: os dois blocos do Início falham, o resto funciona | Passou |
+| "Tentar novamente" recupera os dois sem reabrir o app | Passou |
+
+O que foi preciso: liberar HTTP para `localhost` na variante release e forçar o Gradle a regerar o bundle (`--rerun`), porque ele não considera `OMNISTORE_MODE` uma entrada da tarefa.
+
+O que o teste mostrou:
+
+- A pasta `build/federation/<remote>/android` já é o artefato publicável: manifest, container e chunks, no caminho que o host pede.
+- Não há cache para uso sem servidor: ao reabrir o app com ele desligado, o remote já baixado antes não é usado.
+- Os chunks não têm hash no nome. A suposição, não testada, é que publicar com o app aberto pode misturar arquivos de duas versões; uma publicação real pediria uma pasta por versão.
+
+**Não testado:** publicação com o app aberto, rede local ou CDN, tempo de abertura em comparação com o modo local e assinatura dos bundles.
 
 O [plano de UI/UX](ui-ux/README.md), aprovado em 24/12/2026 e implementado no mesmo dia, acrescentou experimentos de federação: um design system compartilhado, animações e gestos escritos dentro de um remote, contratos entre domínios mediados pelo host e dois novos `exposes`. Veja a [arquitetura](ui-ux/06-arquitetura.md) e o [progresso](ui-ux/08-progresso.md).
 

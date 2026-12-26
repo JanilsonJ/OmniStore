@@ -18,7 +18,10 @@
     "federation:build:host": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-federation-host.ps1",
     "federation:build:demo": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-federation-remote.ps1 -Remote demo",
     "federation:build:loja": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-federation-remote.ps1 -Remote loja",
-    "federation:build:fidelidade": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-federation-remote.ps1 -Remote fidelidade"
+    "federation:build:fidelidade": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-federation-remote.ps1 -Remote fidelidade",
+    "federation:release:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-federation-release.ps1",
+    "federation:release:serve": "node scripts/serve-federation-remotes.mjs",
+    "federation:release:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-federation-release.ps1"
   },
   "dependencies": {
     "@module-federation/runtime": "2.9.7",

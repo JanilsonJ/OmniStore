@@ -16,7 +16,7 @@ O app usa a API pública DummyJSON e dados locais para simular fluxos. Não é u
 ## Estado atual
 
 - **Bundler:** Re.Pack 5 com Rspack está configurado.
-- **Module Federation:** Loja e Fidelidade são remotes MF2, cada um com o próprio build, carregados pelo host em runtime. Validado em um aparelho Android em modo de desenvolvimento; iOS e distribuição em produção não foram testados.
+- **Module Federation:** Loja e Fidelidade são remotes MF2, cada um com o próprio build, carregados pelo host em runtime. Validado em um aparelho Android em desenvolvimento e em release, com os remotes servidos como arquivos estáticos pelo computador; iOS e distribuição em produção não foram testados.
 - **Host:** autenticação, composição do app e navegação principal em `src/host`.
 - **Início:** composto pelo host com um bloco de cada remote (`HomeShelf` e `PointsSummary`), que carregam e falham separadamente.
 - **Loja:** catálogo paginado, busca, filtros, produto, carrinho com cupom, revisão e confirmação simulada, em `src/modules/loja`.
@@ -30,7 +30,7 @@ O mesmo host roda de dois modos, escolhidos por `OMNISTORE_MODE`:
 | Modo | De onde vêm Loja e Fidelidade | Uso |
 |---|---|---|
 | `local` (padrão) | Do bundle do host, sem Federation | `npm start` e bundle de release |
-| `federated` | De remotes carregados em runtime | `npm run federation:host` |
+| `federated` | De remotes carregados em runtime | `npm run federation:host` e `federation:release:install` |
 
 ```mermaid
 flowchart LR
@@ -55,10 +55,10 @@ O planejamento detalhado, com fases, decisões abertas, critérios de conclusão
 
 As versões das dependências e as regras para escolher documentação/snippets compatíveis estão registradas nesse plano. Em conversas futuras, confira primeiro as versões efetivamente instaladas e use documentação da mesma major; exemplos de outra major devem ser identificados e validados antes de qualquer mudança.
 
-Do plano de Federation, as fases 0 a 3 e 5 foram concluídas no Android. As próximas etapas são:
+Do plano de Federation, as fases 0 a 3 e 5 foram concluídas no Android, e o modo federado em release foi testado. As próximas etapas são:
 
 1. Testar versões incompatíveis de dependências compartilhadas e exports ausentes no aparelho.
-2. Servir os remotes como arquivos estáticos e testar o modo federado em release.
+2. Escrever a documentação final de arquitetura, contratos e limitações.
 3. Validar no iOS.
 
 ## UI/UX e design system
@@ -143,7 +143,31 @@ Depois, abra ou recarregue o app. Para ver a falha isolada, encerre o servidor d
 
 Para usar a rede local em vez de `adb reverse`, defina `OMNISTORE_REMOTE_HOST` com o IP do computador em todos os terminais. Isso expõe os servidores na rede e não foi testado.
 
-Os builds de cada parte são gerados com `npm run federation:build:host`, `:loja`, `:fidelidade` e `:demo`. Os scripts `federation:*` usam PowerShell.
+Os builds de desenvolvimento de cada parte são gerados com `npm run federation:build:host`, `:loja`, `:fidelidade` e `:demo`. Os scripts `federation:*` usam PowerShell.
+
+### Modo federado em release (Android)
+
+É um teste local, sem loja de aplicativos: o APK é instalado pelo cabo, assinado com a chave de debug, e o computador faz o papel do servidor de arquivos.
+
+```sh
+npm run federation:release:build    # gera os remotes em produção, em build/federation
+npm run federation:release:serve    # em outro terminal: portas 9002 e 9003
+npm run federation:release:install  # adb reverse e instalação do host em release
+```
+
+Para publicar uma versão nova de um remote sem reinstalar o app, gere só ele (`npm run federation:release:build -- -Remote loja`) e reabra o app.
+
+- O release bloqueia HTTP. `android/app/src/release` libera apenas `localhost`.
+- Sem o servidor, ou sem o `adb reverse` (que se perde ao desconectar o cabo), Loja e Fidelidade ficam indisponíveis. Um remote já baixado não é reaproveitado ao reabrir o app.
+- O app executa o JavaScript que responder em `localhost:9002` e `:9003`, sem assinatura nem verificação de integridade. Outro app do aparelho que ocupasse essas portas sem o `adb reverse` ativo seria executado. Serve para estudo, não para distribuição.
+- A demonstração MF2 do Perfil só existe em desenvolvimento.
+
+Para voltar ao release local, force a geração do bundle, senão o Gradle reaproveita o federado:
+
+```sh
+cd android
+./gradlew :app:createBundleReleaseJsAndAssets --rerun :app:installRelease
+```
 
 ## Verificações
 

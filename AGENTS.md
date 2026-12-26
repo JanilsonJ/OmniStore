@@ -9,7 +9,7 @@ Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupo
 - Re.Pack 5 com Rspack está configurado como bundler em `rspack.config.mjs`.
 - O código está organizado por domínios em um único repositório: `src/host`, `src/modules/loja` e `src/modules/fidelidade`.
 - O host importa os domínios de `host-domains`, um alias que aponta para `src/host/domains/local.tsx` (padrão) ou `federated.tsx` (`OMNISTORE_MODE=federated`).
-- **Module Federation 2 está implementado para desenvolvimento no Android**, com `ModuleFederationPluginV2` e três remotes: `omnistore_loja`, `omnistore_fidelidade` e `omnistore_demo_remote`. Loja e Fidelidade expõem `./Module` e, para o Início, `./HomeShelf` e `./PointsSummary`; os contratos estão em `src/shared/types`. iOS, release federado e distribuição não foram validados; não os descreva como prontos.
+- **Module Federation 2 está implementado no Android** (desenvolvimento e um teste local de release com remotes em arquivos estáticos, `federation:release:*`), com `ModuleFederationPluginV2` e três remotes: `omnistore_loja`, `omnistore_fidelidade` e `omnistore_demo_remote`. Loja e Fidelidade expõem `./Module` e, para o Início, `./HomeShelf` e `./PointsSummary`; os contratos estão em `src/shared/types`. iOS e distribuição (CDN, assinatura, versionamento de publicação) não foram validados; não os descreva como prontos.
 - Remotes, portas e dependências compartilhadas ficam em `federation/config`. Carregue remotes com `loadRemoteModule`, não com `import('remote/Module')`; o motivo está no plano de estudo.
 - A separação da Loja e da Fidelidade em remotes é uma meta de estudo autorizada, não uma ideia a ser evitada por falta de necessidade comercial.
 - Detalhes da arquitetura futura que ainda não foram decididos devem ser apresentados como opções ou decisões pendentes, nunca como fatos já estabelecidos.
@@ -49,7 +49,7 @@ Este é um ambiente de estudo, não um produto comercial. Carrinho, pontos, cupo
 - O host não conhece telas dos remotes e um remote não importa o outro. O que atravessa a fronteira (cupom, atalho do Início) é dado simples, validado em runtime por quem recebe e consumido uma vez.
 - Num remote recém-carregado, adie (`setTimeout`) a navegação disparada em efeito de montagem.
 - Mudar `exposes` exige reiniciar os servidores de desenvolvimento.
-- Pendências conhecidas: fluidez da transição de produto (29 ms por quadro em release, sem causa isolada), TalkBack e release federado sem validação.
+- Pendências conhecidas: fluidez da transição de produto (29 ms por quadro em release, sem causa isolada), TalkBack sem validação.
 
 ## Bibliotecas de estudo
 
