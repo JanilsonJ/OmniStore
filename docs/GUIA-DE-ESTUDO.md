@@ -92,9 +92,10 @@ Pense em um shopping: a base é o prédio, e cada parte é uma loja.
 
 - **O que é:** uma máquina do GitHub que confere o projeto a cada envio de código.
 - **Problema que resolve:** enviar algo quebrado por esquecer de testar, ou algo que só funciona no seu computador.
-- **No OmniStore:** `.github/workflows/ci.yml` instala as dependências (`npm ci`, exatamente as versões do `package-lock.json`) e roda lint, tipos e testes, em cada push na `main` e em cada pull request.
+- **No OmniStore:** `.github/workflows/ci.yml` instala as dependências (`npm ci`, exatamente as versões do `package-lock.json`) e roda lint, tipos, testes e o build de produção da Loja e da Fidelidade, em cada push na `main` e em cada pull request. Cada remote é gerado sozinho, sem o app: é a independência entre builds na prática.
 - **Como ver:** na aba **Actions** do repositório no GitHub.
-- **Limite:** não gera o app nem os remotes e não abre nada no celular. Pode passar com uma tela quebrada ou um remote que não carrega.
+- **Armadilha:** no Re.Pack 5.5.1, `react-native bundle` termina como sucesso mesmo com `compiled with 1 error`, e ainda grava o manifest. Por isso `scripts/build-federation-release.ps1` só aceita o build se o relatório do `--json` foi gravado. Os outros scripts de build ainda não têm essa checagem.
+- **Limite:** não gera o app e não abre nada no celular. Um remote pode compilar e mesmo assim não carregar no aparelho.
 
 **Em uma frase:** a CI roda suas verificações sozinha, mas só as que você mandar.
 
@@ -105,7 +106,6 @@ Saber o que falta também faz parte do estudo. Uma publicação real precisaria 
 - **Assinatura dos remotes:** hoje o app executa o que o endereço responder.
 - **Versões publicadas em pastas separadas,** para voltar atrás quando algo quebrar.
 - **Reserva para quando o servidor cair:** hoje a parte fica indisponível.
-- **Build na CI:** gerar os remotes a cada envio.
 - **Teste de ponta a ponta** e validação no iOS.
 
 A ordem para resolver isso está no [plano de desenvolvimento e estudo](PLANO-DE-DESENVOLVIMENTO-E-ESTUDO.md).

@@ -18,3 +18,5 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
+      # Gera os remotes da Loja e da Fidelidade em modo de producao.
+      - run: pwsh -File scripts/build-federation-release.ps1
