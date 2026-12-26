@@ -42,6 +42,10 @@ Quem estuda aqui domina React Native e o básico de CLI, mas nunca trabalhou com
 - Use linguagem simples, defina o termo técnico na primeira vez e use analogia só quando encurtar a explicação. Não ensine React Native básico.
 - Sem enrolação e sem repetição. Só afirme o que foi conferido no código ou no aparelho; marque o que é suposição.
 
+## Próximos passos
+
+A ordem do que falta está em [docs/PLANO.md](docs/PLANO.md). Ao concluir ou mudar uma etapa, atualize a situação dela na mesma mudança.
+
 ## Organização atual
 
 - `src/host`: autenticação, composição do app e navegação principal.

@@ -82,6 +82,8 @@ O host deve continuar responsável pela inicialização nativa, navegação de t
 | 6 — Falhas e versionamento | Parcial: remote fora do ar, recuperação e troca de versão sem reinstalar |
 | 7 — Entrega e revisão | Parcial: release federado testado; falta o documento final |
 
+A ordem do que falta, incluindo o que é de fora da Federation, está no [plano](PLANO.md). Este documento continua como referência das fases, decisões e resultados.
+
 #### Release federado no aparelho (25/12/2026)
 
 Host em release (Hermes), Loja e Fidelidade gerados com `--dev false` e servidos como arquivos estáticos pelo computador, via `adb reverse`, no Galaxy Note10+. Re.Pack `5.5.1`, Rspack `1.7.12`. Os comandos estão no [README](../README.md).

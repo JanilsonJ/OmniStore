@@ -57,11 +57,7 @@ O planejamento detalhado, com fases, decisões abertas, critérios de conclusão
 
 As versões das dependências e as regras para escolher documentação/snippets compatíveis estão registradas nesse plano. Em conversas futuras, confira primeiro as versões efetivamente instaladas e use documentação da mesma major; exemplos de outra major devem ser identificados e validados antes de qualquer mudança.
 
-Do plano de Federation, as fases 0 a 3 e 5 foram concluídas no Android, e o modo federado em release foi testado. As próximas etapas são:
-
-1. Testar versões incompatíveis de dependências compartilhadas e exports ausentes no aparelho.
-2. Escrever a documentação final de arquitetura, contratos e limitações.
-3. Validar no iOS.
+Do plano de Federation, as fases 0 a 3 e 5 foram concluídas no Android, e o modo federado em release foi testado. O que falta, em ordem, está no [plano](docs/PLANO.md).
 
 ## UI/UX e design system
 

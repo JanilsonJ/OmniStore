@@ -97,3 +97,5 @@ Saber o que falta também faz parte do estudo. Uma publicação real precisaria 
 - **Reserva para quando o servidor cair:** hoje a parte fica indisponível.
 - **Automação (CI):** testes e build rodando a cada envio.
 - **Teste de ponta a ponta** e validação no iOS.
+
+A ordem para resolver isso está no [plano](PLANO.md).
